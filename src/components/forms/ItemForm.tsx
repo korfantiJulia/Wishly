@@ -1,0 +1,204 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import {
+  Button,
+  Field,
+  FormError,
+  errorProps,
+  inputClass,
+} from "@/components/ui/form";
+import { createItem, updateItem } from "@/lib/actions/items";
+import {
+  type ActionResult,
+  CURRENCIES,
+  type WishItemData,
+  type WishItemFormValues,
+  wishItemSchema,
+} from "@/lib/schemas";
+
+type Props =
+  | {
+      mode: "create";
+      listId: string;
+      defaultValues?: undefined;
+      itemId?: undefined;
+    }
+  | {
+      mode: "edit";
+      itemId: string;
+      defaultValues: WishItemFormValues;
+      listId?: undefined;
+    };
+
+export const emptyItemValues: WishItemFormValues = {
+  title: "",
+  url: "",
+  imageUrl: "",
+  price: "",
+  currency: "UAH",
+  priority: "MEDIUM",
+  note: "",
+};
+
+const priorityOptions = [
+  { value: "HIGH", label: "Really want" },
+  { value: "MEDIUM", label: "Would like" },
+  { value: "LOW", label: "Nice to have" },
+] as const;
+
+export function ItemForm(props: Props) {
+  const [isPending, startTransition] = useTransition();
+  const [serverError, setServerError] = useState<string>();
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    setError,
+    formState: { errors },
+  } = useForm<WishItemFormValues, unknown, WishItemData>({
+    resolver: zodResolver(wishItemSchema),
+    defaultValues: props.defaultValues ?? emptyItemValues,
+  });
+
+  const onSubmit = handleSubmit(() => {
+    const raw = getValues();
+    setServerError(undefined);
+    startTransition(async () => {
+      const result: ActionResult =
+        props.mode === "create"
+          ? await createItem(props.listId, raw)
+          : await updateItem(props.itemId, raw);
+      if (!result.ok) {
+        setServerError(result.message);
+        for (const [field, messages] of Object.entries(
+          result.fieldErrors ?? {},
+        )) {
+          setError(field as keyof WishItemFormValues, {
+            message: messages[0],
+          });
+        }
+      }
+    });
+  });
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      <FormError message={serverError} />
+
+      <Field label="Gift" htmlFor="title" error={errors.title?.message}>
+        <input
+          {...register("title")}
+          {...errorProps("title", errors.title?.message)}
+          className={inputClass}
+          placeholder="e.g. Film camera"
+        />
+      </Field>
+
+      <Field
+        label="Link to the shop"
+        htmlFor="url"
+        error={errors.url?.message}
+        hint="Optional."
+      >
+        <input
+          type="url"
+          inputMode="url"
+          {...register("url")}
+          {...errorProps("url", errors.url?.message)}
+          className={inputClass}
+          placeholder="https://…"
+        />
+      </Field>
+
+      <Field
+        label="Image URL"
+        htmlFor="imageUrl"
+        error={errors.imageUrl?.message}
+        hint="Optional."
+      >
+        <input
+          type="url"
+          inputMode="url"
+          {...register("imageUrl")}
+          {...errorProps("imageUrl", errors.imageUrl?.message)}
+          className={inputClass}
+          placeholder="https://…/photo.jpg"
+        />
+      </Field>
+
+      <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
+        <Field label="Price" htmlFor="price" error={errors.price?.message}>
+          <input
+            inputMode="decimal"
+            {...register("price")}
+            {...errorProps("price", errors.price?.message)}
+            className={inputClass}
+            placeholder="1200"
+          />
+        </Field>
+        <Field label="Currency" htmlFor="currency">
+          <select
+            id="currency"
+            {...register("currency")}
+            className={`${inputClass} sm:w-32`}
+          >
+            {CURRENCIES.map((currency) => (
+              <option key={currency} value={currency}>
+                {currency}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1.5 text-sm font-medium text-stone-800">
+          How much do you want it?
+        </legend>
+        <div className="flex flex-wrap gap-2">
+          {priorityOptions.map((option) => (
+            <label
+              key={option.value}
+              className="cursor-pointer rounded-full border border-stone-300 bg-white px-4 py-1.5 text-sm has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50 has-[:checked]:text-rose-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-rose-300"
+            >
+              <input
+                type="radio"
+                value={option.value}
+                {...register("priority")}
+                className="sr-only"
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <Field
+        label="Note for friends"
+        htmlFor="note"
+        error={errors.note?.message}
+        hint="Optional. Size, colour, model…"
+      >
+        <textarea
+          {...register("note")}
+          {...errorProps("note", errors.note?.message)}
+          className={inputClass}
+          rows={3}
+        />
+      </Field>
+
+      <div>
+        <Button type="submit" disabled={isPending}>
+          {isPending
+            ? "Saving…"
+            : props.mode === "create"
+              ? "Add gift"
+              : "Save changes"}
+        </Button>
+      </div>
+    </form>
+  );
+}

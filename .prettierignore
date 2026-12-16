@@ -1,0 +1,5 @@
+src/generated
+prisma/migrations
+.next
+package-lock.json
+*.md

@@ -1,35 +1,84 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemCard } from "@/components/ItemCard";
-import { getWishlist } from "@/lib/data/wishlists";
+import { PageHeader } from "@/components/PageHeader";
+import { DeleteButton } from "@/components/forms/DeleteButton";
+import { linkButtonClass } from "@/components/ui/form";
+import { deleteItem } from "@/lib/actions/items";
+import { deleteWishlist } from "@/lib/actions/wishlists";
+import { requireUserId } from "@/lib/current-user";
+import { getOwnedWishlist } from "@/lib/data/wishlists";
 import { formatDate } from "@/lib/format";
 
 export default async function WishlistPage({
   params,
 }: PageProps<"/lists/[id]">) {
   const { id } = await params;
-  const list = await getWishlist(id);
+  const userId = await requireUserId();
+  const list = await getOwnedWishlist(id, userId);
   if (!list) notFound();
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">{list.title}</h1>
+    <div className="flex flex-col gap-8">
+      <PageHeader title={list.title} backHref="/lists" backLabel="My lists">
         {list.description && (
-          <p className="mt-2 text-stone-600">{list.description}</p>
+          <p className="text-stone-600">{list.description}</p>
         )}
         {list.eventDate && (
-          <p className="mt-1 text-sm text-stone-500">
+          <p className="text-sm text-stone-500">
             📅 {formatDate(list.eventDate)}
           </p>
         )}
-      </div>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {list.items.map((item) => (
-          <li key={item.id}>
-            <ItemCard item={item} />
-          </li>
-        ))}
-      </ul>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Link
+            href={`/lists/${list.id}/items/new`}
+            className={linkButtonClass.primary}
+          >
+            + Add gift
+          </Link>
+          <Link
+            href={`/lists/${list.id}/edit`}
+            className={linkButtonClass.secondary}
+          >
+            Edit list
+          </Link>
+          <DeleteButton
+            action={deleteWishlist.bind(null, list.id)}
+            label="Delete list"
+            confirmText={`Delete "${list.title}" and all its gifts?`}
+          />
+        </div>
+      </PageHeader>
+
+      {list.items.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center text-stone-600">
+          No gifts yet. Add the first one!
+        </div>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {list.items.map((item) => (
+            <li key={item.id}>
+              <ItemCard
+                item={item}
+                actions={
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/lists/${list.id}/items/${item.id}/edit`}
+                      className={linkButtonClass.secondary}
+                    >
+                      Edit
+                    </Link>
+                    <DeleteButton
+                      action={deleteItem.bind(null, item.id)}
+                      confirmText={`Delete "${item.title}"?`}
+                    />
+                  </div>
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
