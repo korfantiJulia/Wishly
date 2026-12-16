@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemCard } from "@/components/ItemCard";
 import { PageHeader } from "@/components/PageHeader";
+import { SharePanel } from "@/components/SharePanel";
 import { DeleteButton } from "@/components/forms/DeleteButton";
 import { linkButtonClass } from "@/components/ui/form";
 import { deleteItem } from "@/lib/actions/items";
 import { deleteWishlist } from "@/lib/actions/wishlists";
+import { getBaseUrl } from "@/lib/base-url";
 import { requireUserId } from "@/lib/current-user";
 import { getOwnedWishlist } from "@/lib/data/wishlists";
 import { formatDate } from "@/lib/format";
@@ -49,6 +51,11 @@ export default async function WishlistPage({
           />
         </div>
       </PageHeader>
+
+      <SharePanel
+        url={`${getBaseUrl()}/s/${list.shareId}`}
+        path={`/s/${list.shareId}`}
+      />
 
       {list.items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center text-stone-600">

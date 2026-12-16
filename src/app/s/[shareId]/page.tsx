@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ItemCard } from "@/components/ItemCard";
+import { ReserveControl } from "@/components/ReserveControl";
+import { getCurrentUser } from "@/lib/current-user";
+import { getSharedList, getSharedListSummary } from "@/lib/data/shared-lists";
+import { formatDate, pluralize } from "@/lib/format";
+import { getGuestToken } from "@/lib/guest-token";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/s/[shareId]">): Promise<Metadata> {
+  const { shareId } = await params;
+  const list = await getSharedListSummary(shareId);
+  if (!list) return { title: "Wishlist not found" };
+
+  const owner = list.owner.name ?? "A friend";
+  const title = `${list.title} — ${owner}'s wishlist`;
+  const description =
+    list.description ??
+    `${pluralize(list._count.items, "gift idea", "gift ideas")}. Reserve one secretly so nobody buys the same present.`;
+
+  // The OG image comes from ./opengraph-image.tsx automatically.
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+    // Personal lists shouldn't show up in search results.
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function SharedListPage({
+  params,
+}: PageProps<"/s/[shareId]">) {
+  const { shareId } = await params;
+  const [viewer, guestToken] = await Promise.all([
+    getCurrentUser(),
+    getGuestToken(),
+  ]);
+  const shared = await getSharedList(shareId, {
+    userId: viewer?.id,
+    guestToken,
+  });
+  if (!shared) notFound();
+
+  const { list } = shared;
+  const ownerName = list.owner.name ?? "A friend";
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-medium text-rose-600">
+          {ownerName}&apos;s wishlist
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight">{list.title}</h1>
+        {list.description && (
+          <p className="text-stone-600">{list.description}</p>
+        )}
+        {list.eventDate && (
+          <p className="text-sm text-stone-500">
+            📅 {formatDate(list.eventDate)}
+          </p>
+        )}
+      </div>
+
+      {shared.isOwner ? (
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            👀 This is how your friends see your list.{" "}
+            <strong>Reservations are hidden from you</strong> to keep the
+            surprise.
+          </p>
+          <Link
+            href={`/lists/${list.id}`}
+            className="shrink-0 font-medium underline underline-offset-2"
+          >
+            Manage list
+          </Link>
+        </div>
+      ) : (
+        <p className="rounded-2xl border border-stone-200 bg-white p-4 text-stone-700">
+          🤫 Pick a gift and reserve it. Other guests will see it&apos;s taken —{" "}
+          {ownerName} won&apos;t.
+        </p>
+      )}
+
+      {shared.items.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center text-stone-600">
+          This list is empty for now.
+        </div>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {shared.isOwner
+            ? shared.items.map((item) => (
+                <li key={item.id}>
+                  <ItemCard item={item} />
+                </li>
+              ))
+            : shared.items.map((item) => (
+                <li key={item.id}>
+                  <ItemCard
+                    item={item}
+                    actions={
+                      <ReserveControl
+                        itemId={item.id}
+                        itemTitle={item.title}
+                        reservation={item.reservation}
+                      />
+                    }
+                  />
+                </li>
+              ))}
+        </ul>
+      )}
+    </div>
+  );
+}

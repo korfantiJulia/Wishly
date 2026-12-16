@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getBaseUrl } from "@/lib/base-url";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -9,6 +10,8 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
+  // Makes relative OG image URLs absolute, as messengers require.
+  metadataBase: new URL(getBaseUrl()),
   title: {
     default: "Wishly — wishlists with secret gift reservations",
     template: "%s · Wishly",
