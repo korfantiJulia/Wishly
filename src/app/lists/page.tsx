@@ -1,8 +1,10 @@
+import { Gift, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CardGridSkeleton } from "@/components/Skeletons";
 import { WishlistCard } from "@/components/WishlistCard";
+import { IconTile } from "@/components/ui/IconTile";
 import { linkButtonClass } from "@/components/ui/form";
 import { requireUserId } from "@/lib/current-user";
 import { getWishlistsByOwner } from "@/lib/data/wishlists";
@@ -15,7 +17,8 @@ export default function MyListsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-bold tracking-tight">My lists</h1>
         <Link href="/lists/new" className={linkButtonClass.primary}>
-          + New list
+          <Plus aria-hidden className="size-4" />
+          New list
         </Link>
       </div>
       <Suspense fallback={<CardGridSkeleton count={2} />}>
@@ -32,9 +35,7 @@ async function MyLists() {
   if (lists.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-14 text-center">
-        <p className="text-4xl" aria-hidden>
-          🎁
-        </p>
+        <IconTile icon={Gift} size="lg" />
         <h2 className="text-lg font-semibold">No lists yet</h2>
         <p className="max-w-sm text-stone-600">
           Create your first wishlist — for a birthday, a wedding or just

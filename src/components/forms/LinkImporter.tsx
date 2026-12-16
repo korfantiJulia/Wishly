@@ -1,5 +1,7 @@
 "use client";
 
+import { Wand2 } from "lucide-react";
+
 import {
   useEffect,
   useEffectEvent,
@@ -110,8 +112,12 @@ export function LinkImporter({
 
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-rose-200 bg-rose-50/60 p-4">
-      <label htmlFor={id} className="text-sm font-medium text-stone-800">
-        ✨ Paste a link to fill in the details automatically
+      <label
+        htmlFor={id}
+        className="flex items-center gap-2 text-sm font-medium text-stone-800"
+      >
+        <Wand2 aria-hidden className="size-4 text-rose-700" />
+        Paste a link to fill in the details automatically
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input

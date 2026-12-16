@@ -1,5 +1,7 @@
 "use client";
 
+import { CircleCheck, Gift, Lock } from "lucide-react";
+
 import { useId, useOptimistic, useState, useTransition } from "react";
 import { Button, inputClass } from "@/components/ui/form";
 import { cancelItemReservation, reserveItem } from "@/lib/actions/reservations";
@@ -72,7 +74,8 @@ export function ReserveControl({
           className="w-full"
           aria-label={`Reserve ${itemTitle}`}
         >
-          🎁 I&apos;ll gift this
+          <Gift aria-hidden className="size-4" />
+          I&apos;ll gift this
         </Button>
       )}
 
@@ -107,11 +110,14 @@ export function ReserveControl({
 
       {optimistic.status === "reserved" && optimistic.byMe && (
         <div className="flex flex-col gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
-          <p>
-            ✅ Reserved by you
-            {optimistic.guestName ? ` (${optimistic.guestName})` : ""}.{" "}
-            <span className="text-emerald-700">
-              The owner won&apos;t see it.
+          <p className="flex items-start gap-2">
+            <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>
+              Reserved by you
+              {optimistic.guestName ? ` (${optimistic.guestName})` : ""}.{" "}
+              <span className="text-emerald-700">
+                The owner won&apos;t see it.
+              </span>
             </span>
           </p>
           <Button
@@ -126,8 +132,9 @@ export function ReserveControl({
       )}
 
       {optimistic.status === "reserved" && !optimistic.byMe && (
-        <p className="rounded-xl bg-stone-100 p-3 text-center text-sm font-medium text-stone-600">
-          🔒 Already reserved by someone
+        <p className="flex items-center justify-center gap-2 rounded-xl bg-stone-100 p-3 text-sm font-medium text-stone-600">
+          <Lock aria-hidden className="size-4" />
+          Already reserved by someone
         </p>
       )}
 

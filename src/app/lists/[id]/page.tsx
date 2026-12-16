@@ -1,3 +1,4 @@
+import { CalendarDays, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemCard } from "@/components/ItemCard";
@@ -27,8 +28,9 @@ export default async function WishlistPage({
           <p className="text-stone-600">{list.description}</p>
         )}
         {list.eventDate && (
-          <p className="text-sm text-stone-500">
-            📅 {formatDate(list.eventDate)}
+          <p className="flex items-center gap-1.5 text-sm text-stone-500">
+            <CalendarDays aria-hidden className="size-4" />
+            {formatDate(list.eventDate)}
           </p>
         )}
         <div className="flex flex-wrap gap-2 pt-1">
@@ -36,12 +38,14 @@ export default async function WishlistPage({
             href={`/lists/${list.id}/items/new`}
             className={linkButtonClass.primary}
           >
-            + Add gift
+            <Plus aria-hidden className="size-4" />
+            Add gift
           </Link>
           <Link
             href={`/lists/${list.id}/edit`}
             className={linkButtonClass.secondary}
           >
+            <Pencil aria-hidden className="size-4" />
             Edit list
           </Link>
           <DeleteButton

@@ -1,6 +1,8 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
+import { IconTile } from "@/components/ui/IconTile";
 
 // Error boundaries must be Client Components: they use React state
 // to render a fallback and let the user retry.
@@ -18,9 +20,7 @@ export default function ErrorPage({
 
   return (
     <div className="flex flex-col items-center gap-4 py-20 text-center">
-      <p className="text-6xl" aria-hidden>
-        😵
-      </p>
+      <IconTile icon={TriangleAlert} size="lg" />
       <h1 className="text-2xl font-bold">Something went wrong</h1>
       <p className="text-stone-600">
         We couldn&apos;t load this page. Please try again.

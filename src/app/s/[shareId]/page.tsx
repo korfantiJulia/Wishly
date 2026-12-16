@@ -1,3 +1,4 @@
+import { CalendarDays, Eye, EyeOff } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -60,18 +61,22 @@ export default async function SharedListPage({
           <p className="text-stone-600">{list.description}</p>
         )}
         {list.eventDate && (
-          <p className="text-sm text-stone-500">
-            📅 {formatDate(list.eventDate)}
+          <p className="flex items-center gap-1.5 text-sm text-stone-500">
+            <CalendarDays aria-hidden className="size-4" />
+            {formatDate(list.eventDate)}
           </p>
         )}
       </div>
 
       {shared.isOwner ? (
         <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            👀 This is how your friends see your list.{" "}
-            <strong>Reservations are hidden from you</strong> to keep the
-            surprise.
+          <p className="flex items-start gap-2">
+            <Eye aria-hidden className="mt-0.5 size-5 shrink-0" />
+            <span>
+              This is how your friends see your list.{" "}
+              <strong>Reservations are hidden from you</strong> to keep the
+              surprise.
+            </span>
           </p>
           <Link
             href={`/lists/${list.id}`}
@@ -81,9 +86,15 @@ export default async function SharedListPage({
           </Link>
         </div>
       ) : (
-        <p className="rounded-2xl border border-stone-200 bg-white p-4 text-stone-700">
-          🤫 Pick a gift and reserve it. Other guests will see it&apos;s taken —{" "}
-          {ownerName} won&apos;t.
+        <p className="flex items-start gap-2 rounded-2xl border border-stone-200 bg-white p-4 text-stone-700">
+          <EyeOff
+            aria-hidden
+            className="mt-0.5 size-5 shrink-0 text-rose-700"
+          />
+          <span>
+            Pick a gift and reserve it. Other guests will see it&apos;s taken —{" "}
+            {ownerName} won&apos;t.
+          </span>
         </p>
       )}
 

@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -17,9 +18,10 @@ export function PageHeader({
       {backHref && (
         <Link
           href={backHref}
-          className="w-fit text-sm font-medium text-stone-500 hover:text-stone-900"
+          className="flex w-fit items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-stone-900"
         >
-          ← {backLabel ?? "Back"}
+          <ArrowLeft aria-hidden className="size-4" />
+          {backLabel ?? "Back"}
         </Link>
       )}
       <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
