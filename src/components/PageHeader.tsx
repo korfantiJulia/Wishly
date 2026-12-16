@@ -18,13 +18,15 @@ export function PageHeader({
       {backHref && (
         <Link
           href={backHref}
-          className="flex w-fit items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-stone-900"
+          className="flex w-fit items-center gap-1.5 text-sm font-medium text-sand-500 hover:text-sand-900"
         >
           <ArrowLeft aria-hidden className="size-4" />
           {backLabel ?? "Back"}
         </Link>
       )}
-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+      <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-balance">
+        {title}
+      </h1>
       {children}
     </div>
   );

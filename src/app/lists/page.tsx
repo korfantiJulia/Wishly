@@ -8,6 +8,7 @@ import { IconTile } from "@/components/ui/IconTile";
 import { linkButtonClass } from "@/components/ui/form";
 import { requireUserId } from "@/lib/current-user";
 import { getWishlistsByOwner } from "@/lib/data/wishlists";
+import { staggerStyle } from "@/lib/motion";
 
 export const metadata: Metadata = { title: "My lists" };
 
@@ -15,7 +16,7 @@ export default function MyListsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">My lists</h1>
+        <h1 className="text-4xl font-extrabold tracking-[-0.03em]">My lists</h1>
         <Link href="/lists/new" className={linkButtonClass.primary}>
           <Plus aria-hidden className="size-4" />
           New list
@@ -34,10 +35,10 @@ async function MyLists() {
 
   if (lists.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-14 text-center">
+      <div className="flex flex-col items-center gap-3 rounded-[28px] border-2 border-dashed border-sand-300 bg-white px-6 py-14 text-center">
         <IconTile icon={Gift} size="lg" />
         <h2 className="text-lg font-semibold">No lists yet</h2>
-        <p className="max-w-sm text-stone-600">
+        <p className="max-w-sm text-sand-600">
           Create your first wishlist — for a birthday, a wedding or just
           because.
         </p>
@@ -49,9 +50,9 @@ async function MyLists() {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
-      {lists.map((list) => (
-        <li key={list.id}>
+    <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2">
+      {lists.map((list, index) => (
+        <li key={list.id} className="animate-rise" style={staggerStyle(index)}>
           <WishlistCard
             href={`/lists/${list.id}`}
             title={list.title}

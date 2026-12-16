@@ -17,8 +17,10 @@ export default function SantaGamesPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-bold tracking-tight">Secret Santa</h1>
-          <p className="text-stone-600">
+          <h1 className="text-4xl font-extrabold tracking-[-0.03em]">
+            Secret Santa
+          </h1>
+          <p className="text-sand-600">
             Draw names with friends. Everyone sees only whom they give to.
           </p>
         </div>
@@ -40,10 +42,10 @@ async function MyGames() {
 
   if (games.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-14 text-center">
+      <div className="flex flex-col items-center gap-3 rounded-[28px] border-2 border-dashed border-sand-300 bg-white px-6 py-14 text-center">
         <IconTile icon={Shuffle} size="lg" />
         <h2 className="text-lg font-semibold">No games yet</h2>
-        <p className="max-w-sm text-stone-600">
+        <p className="max-w-sm text-sand-600">
           Start a game and send the invite link to your friends, family or
           colleagues.
         </p>
@@ -60,13 +62,13 @@ async function MyGames() {
         <li key={game.id}>
           <Link
             href={`/santa/${game.id}`}
-            className="flex h-full flex-col gap-2 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-rose-300 hover:shadow-md"
+            className="flex h-full hover-lift flex-col gap-2 rounded-[28px] border border-transparent bg-white p-6 shadow-card"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-lg font-semibold">{game.title}</h2>
               <StatusBadge drawn={game.status === "DRAWN"} />
             </div>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-sand-600">
               {pluralize(game.participantCount, "person", "people")}
               {game.exchangeDate && ` · ${formatDate(game.exchangeDate)}`}
               {game.isOrganizer && " · You organize"}

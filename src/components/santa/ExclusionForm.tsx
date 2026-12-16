@@ -56,7 +56,7 @@ export function ExclusionForm({
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         {select("First person", first, setFirst)}
-        <span className="text-sm text-stone-500">and</span>
+        <span className="text-sm text-sand-500">and</span>
         {select("Second person", second, setSecond)}
         <Button
           type="submit"
@@ -67,7 +67,7 @@ export function ExclusionForm({
         </Button>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-rose-700">
+        <p role="alert" className="text-sm text-red-700">
           {error}
         </p>
       )}

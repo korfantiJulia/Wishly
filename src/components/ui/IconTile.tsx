@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-/** A soft rose tile with an icon: used for empty states and feature cards. */
+/** A soft evergreen tile with an icon: used for empty states and feature cards. */
 export function IconTile({
   icon: Icon,
   size = "md",
@@ -11,7 +11,7 @@ export function IconTile({
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-700 ${
+      className={`flex shrink-0 items-center justify-center rounded-[18px] bg-brand-50 text-brand-700 ${
         size === "lg" ? "size-14" : "size-11"
       }`}
     >

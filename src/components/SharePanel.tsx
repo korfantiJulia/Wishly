@@ -37,10 +37,10 @@ export function SharePanel({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/60 p-4"
+      className="flex flex-col gap-3 rounded-[28px] bg-coral-50 p-5"
     >
       <h2 id={headingId} className="flex items-center gap-2 font-semibold">
-        <Link2 aria-hidden className="size-4 text-rose-700" />
+        <Link2 aria-hidden className="size-4 text-coral-600" />
         {heading}
       </h2>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -49,20 +49,23 @@ export function SharePanel({
           value={url}
           aria-label={label}
           onFocus={(event) => event.currentTarget.select()}
-          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-700"
+          className="w-full rounded-full border border-transparent bg-white px-4 py-2.5 font-mono text-sm text-sand-700"
         />
         <Button type="button" onClick={copy} className="shrink-0">
-          {copied ? "Copied!" : "Copy link"}
+          {/* Keyed so the label swaps with a short blur-fade. */}
+          <span key={String(copied)} className="animate-swap">
+            {copied ? "Copied!" : "Copy link"}
+          </span>
         </Button>
       </div>
       {children ?? (
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-sand-600">
           Friends can reserve gifts without an account. You won&apos;t see who
           reserved what.{" "}
           {path && (
             <Link
               href={path}
-              className="font-medium text-rose-700 underline underline-offset-2"
+              className="font-medium text-brand-700 underline underline-offset-2"
             >
               Preview as a guest
             </Link>

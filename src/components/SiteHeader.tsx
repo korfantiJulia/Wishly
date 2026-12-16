@@ -7,11 +7,11 @@ import { LogoMark } from "./Logo";
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-stone-200 bg-white/80 backdrop-blur">
+    <header className="border-b border-sand-200 bg-sand-50/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4">
         <Link
           href="/"
-          className="flex items-center gap-2 text-xl font-bold tracking-tight text-stone-900"
+          className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-sand-900"
         >
           <LogoMark className="size-7" />
           Wishly
@@ -33,7 +33,7 @@ async function UserMenu() {
     return (
       <Link
         href="/login"
-        className="rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700"
+        className="press rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-sand-50 hover:bg-brand-700"
       >
         Sign in
       </Link>
@@ -43,15 +43,15 @@ async function UserMenu() {
   return (
     <nav
       aria-label="Account"
-      className="flex items-center gap-3 text-sm font-medium text-stone-600 sm:gap-4"
+      className="flex items-center gap-3 text-sm font-medium text-sand-600 sm:gap-4"
     >
-      <Link href="/lists" className="hover:text-stone-900">
+      <Link href="/lists" className="hover:text-sand-900">
         My lists
       </Link>
-      <Link href="/santa" className="hover:text-stone-900">
+      <Link href="/santa" className="hover:text-sand-900">
         Secret Santa
       </Link>
-      <span className="hidden items-center gap-2 text-stone-800 sm:flex">
+      <span className="hidden items-center gap-2 text-sand-800 sm:flex">
         {user.image ? (
           <Image
             src={user.image}
@@ -63,7 +63,7 @@ async function UserMenu() {
         ) : (
           <span
             aria-hidden
-            className="flex size-7 items-center justify-center rounded-full bg-rose-100 text-rose-700"
+            className="flex size-7 items-center justify-center rounded-full bg-coral-50 text-coral-700"
           >
             {(user.name ?? user.email ?? "?").charAt(0).toUpperCase()}
           </span>
@@ -71,7 +71,7 @@ async function UserMenu() {
         {user.name}
       </span>
       <form action={signOutAction}>
-        <button type="submit" className="hover:text-stone-900">
+        <button type="submit" className="hover:text-sand-900">
           Sign out
         </button>
       </form>

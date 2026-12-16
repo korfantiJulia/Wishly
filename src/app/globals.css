@@ -1,5 +1,144 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens: the "Festive" direction.
+ * brand = evergreen (actions, links), coral = warm accent (highlights),
+ * sand = warm neutrals (text, borders, backgrounds). Errors use Tailwind red.
+ */
+@theme {
+  --color-brand-50: #eaf4ed;
+  --color-brand-100: #d5e9dc;
+  --color-brand-200: #b0d4bc;
+  --color-brand-300: #80b794;
+  --color-brand-400: #4f9568;
+  --color-brand-500: #2f7a4c;
+  --color-brand-600: #1f5c3a;
+  --color-brand-700: #174a2e;
+  --color-brand-800: #123b25;
+  --color-brand-900: #0e2e1d;
+
+  --color-coral-50: #fde7df;
+  --color-coral-100: #fbd3c6;
+  --color-coral-500: #e8553b;
+  --color-coral-600: #c2412b;
+  --color-coral-700: #a8361f;
+
+  --color-sand-50: #fdf6ec;
+  --color-sand-100: #f6e9d6;
+  --color-sand-200: #eadfcd;
+  --color-sand-300: #d9cbb4;
+  --color-sand-400: #8f9b8c;
+  --color-sand-500: #637263;
+  --color-sand-600: #4b5a4b;
+  --color-sand-700: #3a473a;
+  --color-sand-800: #2a352a;
+  --color-sand-900: #1f2a1f;
+
+  /* Concentric corners: card radius = image radius + card padding (20 + 12). */
+  --radius-card: 32px;
+  --radius-inner: 20px;
+
+  /* Shadow rings instead of borders: a 1px ring plus a short solid drop. */
+  --shadow-card:
+    0 0 0 1px oklch(0.3 0.05 140 / 0.08), 0 2px 0 0 oklch(0.3 0.05 140 / 0.08);
+  --shadow-card-hover:
+    0 0 0 1px oklch(0.3 0.05 140 / 0.12), 0 6px 0 0 oklch(0.3 0.05 140 / 0.1);
+
+  /* Motion curves (Emil Kowalski): ease-out for things that enter or react,
+     ease-in-out for things that move across the screen. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Bricolage has no Cyrillic: the browser falls back to Geist per glyph. */
+  --font-sans:
+    var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui,
+    sans-serif;
+}
+
+/* Press feedback for buttons: a quick 3% squeeze. Colors change with plain
+   ease; transform uses ease-out so the press feels instant. */
+@utility press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* Entrance: fade + small rise. Delay comes from --delay (set inline for
+   staggered lists). `both` keeps the element hidden until its turn. */
+@utility animate-rise {
+  animation: rise var(--duration, 300ms) var(--ease-out) var(--delay, 0ms) both;
+}
+
+/* State swap inside a control (e.g. "Reserved by you"): fade in with a light
+   blur so the old and new states read as one object. */
+@utility animate-swap {
+  animation: swap 200ms var(--ease-out) both;
+}
+
+/* A rare moment, the Secret Santa recipient: revealed top-down. */
+@utility animate-reveal {
+  animation: reveal 600ms var(--ease-in-out) 150ms both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 8px));
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(4px);
+  }
+}
+
+@keyframes reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/* Fewer and gentler: keep the fades, drop the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-swap,
+  .animate-reveal {
+    animation-name: fade;
+  }
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+  .hover-lift:hover {
+    transform: none;
+  }
+}
+
+/* Cards lift 2px on hover, only for devices that really hover. */
+@utility hover-lift {
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 150ms ease-out;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+    }
+  }
 }

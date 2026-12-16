@@ -2,6 +2,7 @@ import { CalendarDays, Eye, EyeOff } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { staggerStyle } from "@/lib/motion";
 import { ItemCard } from "@/components/ItemCard";
 import { ReserveControl } from "@/components/ReserveControl";
 import { getCurrentUser } from "@/lib/current-user";
@@ -53,15 +54,17 @@ export default async function SharedListPage({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-rose-700">
+        <p className="text-sm font-medium text-brand-700">
           {ownerName}&apos;s wishlist
         </p>
-        <h1 className="text-3xl font-bold tracking-tight">{list.title}</h1>
+        <h1 className="text-4xl font-extrabold tracking-[-0.03em]">
+          {list.title}
+        </h1>
         {list.description && (
-          <p className="text-stone-600">{list.description}</p>
+          <p className="text-sand-600">{list.description}</p>
         )}
         {list.eventDate && (
-          <p className="flex items-center gap-1.5 text-sm text-stone-500">
+          <p className="flex items-center gap-1.5 text-sm text-sand-500">
             <CalendarDays aria-hidden className="size-4" />
             {formatDate(list.eventDate)}
           </p>
@@ -69,7 +72,7 @@ export default async function SharedListPage({
       </div>
 
       {shared.isOwner ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-[28px] border border-amber-200 bg-amber-50 p-4 text-amber-900 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2">
             <Eye aria-hidden className="mt-0.5 size-5 shrink-0" />
             <span>
@@ -86,10 +89,10 @@ export default async function SharedListPage({
           </Link>
         </div>
       ) : (
-        <p className="flex items-start gap-2 rounded-2xl border border-stone-200 bg-white p-4 text-stone-700">
+        <p className="flex items-start gap-2 rounded-[28px] border border-transparent bg-white p-4 text-sand-700 shadow-card">
           <EyeOff
             aria-hidden
-            className="mt-0.5 size-5 shrink-0 text-rose-700"
+            className="mt-0.5 size-5 shrink-0 text-brand-700"
           />
           <span>
             Pick a gift and reserve it. Other guests will see it&apos;s taken —{" "}
@@ -100,19 +103,27 @@ export default async function SharedListPage({
 
       <h2 className="sr-only">Gifts</h2>
       {shared.items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center text-stone-600">
+        <div className="rounded-[28px] border-2 border-dashed border-sand-300 bg-white px-6 py-12 text-center text-sand-600">
           This list is empty for now.
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {shared.isOwner
-            ? shared.items.map((item) => (
-                <li key={item.id}>
+            ? shared.items.map((item, index) => (
+                <li
+                  key={item.id}
+                  className="animate-rise"
+                  style={staggerStyle(index)}
+                >
                   <ItemCard item={item} />
                 </li>
               ))
-            : shared.items.map((item) => (
-                <li key={item.id}>
+            : shared.items.map((item, index) => (
+                <li
+                  key={item.id}
+                  className="animate-rise"
+                  style={staggerStyle(index)}
+                >
                   <ItemCard
                     item={item}
                     actions={

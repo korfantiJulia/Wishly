@@ -12,7 +12,7 @@ export default function NewSantaGamePage() {
         backHref="/santa"
         backLabel="Secret Santa"
       >
-        <p className="text-stone-600">
+        <p className="text-sand-600">
           You&apos;ll get an invite link to share. When everyone has joined, you
           draw the names.
         </p>

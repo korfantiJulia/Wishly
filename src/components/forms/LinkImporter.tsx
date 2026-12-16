@@ -111,12 +111,12 @@ export function LinkImporter({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-rose-200 bg-rose-50/60 p-4">
+    <div className="flex flex-col gap-2 rounded-[28px] bg-brand-50 p-5">
       <label
         htmlFor={id}
-        className="flex items-center gap-2 text-sm font-medium text-stone-800"
+        className="flex items-center gap-2 text-sm font-medium text-sand-800"
       >
-        <Wand2 aria-hidden className="size-4 text-rose-700" />
+        <Wand2 aria-hidden className="size-4 text-brand-700" />
         Paste a link to fill in the details automatically
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -160,7 +160,7 @@ export function LinkImporter({
 }
 
 const statusColor = {
-  error: "text-rose-700",
+  error: "text-red-700",
   success: "text-emerald-700",
-  loading: "text-stone-600",
+  loading: "text-sand-600",
 };

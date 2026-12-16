@@ -26,13 +26,15 @@ export default async function JoinSantaPage({
   if (invite.alreadyJoined) redirect(`/santa/${invite.id}`);
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-5 rounded-2xl border border-stone-200 bg-white px-6 py-10 text-center">
+    <div className="mx-auto flex max-w-xl flex-col items-center gap-5 rounded-[28px] border border-transparent bg-white px-6 py-10 text-center shadow-card">
       <IconTile icon={Shuffle} size="lg" />
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-stone-500">
+        <p className="text-sm font-medium text-sand-500">
           You&apos;re invited to a Secret Santa
         </p>
-        <h1 className="text-3xl font-bold tracking-tight">{invite.title}</h1>
+        <h1 className="text-4xl font-extrabold tracking-[-0.03em]">
+          {invite.title}
+        </h1>
       </div>
       <SantaDetails
         budget={invite.budget}
@@ -51,7 +53,7 @@ export default async function JoinSantaPage({
         </ActionButton>
       ) : (
         <>
-          <p className="text-stone-700">
+          <p className="text-sand-700">
             The names have already been drawn, so this game is closed.
           </p>
           <Link href="/santa" className={linkButtonClass.secondary}>
