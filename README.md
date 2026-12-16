@@ -24,6 +24,9 @@ guests see that a gift is taken, the owner doesn't — so the surprise survives.
 - **Secret reservations** — guests reserve with their name and can cancel
   later; the owner never receives reservation data.
 - **Race-safe** — two guests reserving the same gift at once: exactly one wins.
+- **Secret Santa** — invite people with a link, set a budget, date and
+  exclusions (e.g. couples), draw names. Each participant sees only whom they
+  give to and gets their recipient's wishlist to reserve a gift secretly.
 - **Link previews** in messengers — `generateMetadata` + a generated Open Graph
   image (with Cyrillic support).
 - **Sign in with Google** (Auth.js), plus a passwordless dev login for local
@@ -86,6 +89,14 @@ fills fields the user hasn't edited. Why this shape:
 - SSRF: the start URL, every request let through and the final URL are
   checked, but Chromium follows redirects and resolves DNS on its own, so the
   worker must run in a network without access to internal services.
+
+**Secret Santa: the secret lives on the server.** A participant's query only
+selects their own recipient; other assignments are never read, so they can't
+leak into the page or the RSC payload, not even for the organizer. The draw is
+a pure, unit-tested function (randomized backtracking that respects
+exclusions in both directions). Joining, leaving, exclusions and the draw run
+in transactions that lock the game row (`SELECT … FOR UPDATE`), so nobody can
+join halfway through a draw and end up without a pair.
 
 **Images from arbitrary shops are not optimized.** Routing them through
 `next/image` optimization would turn the app into an open image proxy, so only
@@ -150,6 +161,7 @@ src/
   app/                    routes (App Router)
     lists/…               owner pages (protected)
     s/[shareId]/          public page + opengraph-image
+    santa/…               Secret Santa: games, invite page (protected)
     login/                sign-in page
   auth.ts                 Auth.js config
   proxy.ts                optimistic auth redirect
@@ -160,6 +172,7 @@ src/
     link-preview/         page fetching + HTML parsing (+ tests),
                           browser fallback queue (queue.ts, browser-*.ts)
     reservations/view.ts  who-sees-what rules (+ tests)
+    santa/draw.ts         Secret Santa draw algorithm (+ tests)
     schemas.ts            zod schemas shared by client and server
 prisma/                   schema, migrations, seed
 e2e/                      Playwright tests

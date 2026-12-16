@@ -8,16 +8,18 @@ datasource db {
 }
 
 model User {
-  id            String     @id @default(cuid())
-  name          String?
-  email         String?    @unique
-  emailVerified DateTime?
-  image         String?
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @default(now()) @updatedAt
-  accounts      Account[]
-  sessions      Session[]
-  wishlists     Wishlist[]
+  id                  String             @id @default(cuid())
+  name                String?
+  email               String?            @unique
+  emailVerified       DateTime?
+  image               String?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @default(now()) @updatedAt
+  accounts            Account[]
+  sessions            Session[]
+  wishlists           Wishlist[]
+  organizedSantaGames SantaGame[]        @relation("SantaOrganizer")
+  santaParticipations SantaParticipant[]
 }
 
 // ── Auth.js tables (shape required by @auth/prisma-adapter) ──────────────
@@ -62,17 +64,18 @@ model VerificationToken {
 }
 
 model Wishlist {
-  id          String     @id @default(cuid())
-  title       String
-  description String?
-  eventDate   DateTime?  @db.Date
+  id                String             @id @default(cuid())
+  title             String
+  description       String?
+  eventDate         DateTime?          @db.Date
   /// Public, unguessable id used in share links (/s/[shareId]).
-  shareId     String     @unique @default(nanoid(12))
-  ownerId     String
-  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  items       WishItem[]
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  shareId           String             @unique @default(nanoid(12))
+  ownerId           String
+  owner             User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  items             WishItem[]
+  santaParticipants SantaParticipant[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   @@index([ownerId])
 }
@@ -115,4 +118,70 @@ model Reservation {
   createdAt  DateTime @default(now())
 
   @@index([guestToken])
+}
+
+// ── Secret Santa ─────────────────────────────────────────────────────────
+
+enum SantaStatus {
+  OPEN
+  DRAWN
+}
+
+/// A Secret Santa game. People join with the invite link; after the draw
+/// each participant sees only whom *they* give a gift to.
+model SantaGame {
+  id           String             @id @default(cuid())
+  title        String
+  budget       Decimal?           @db.Decimal(12, 2)
+  currency     String             @default("UAH")
+  exchangeDate DateTime?          @db.Date
+  /// Unguessable code used in the invite link (/santa/join/[inviteCode]).
+  inviteCode   String             @unique @default(nanoid(16))
+  status       SantaStatus        @default(OPEN)
+  organizerId  String
+  organizer    User               @relation("SantaOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  participants SantaParticipant[]
+  exclusions   SantaExclusion[]
+  drawnAt      DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([organizerId])
+}
+
+model SantaParticipant {
+  id          String            @id @default(cuid())
+  gameId      String
+  game        SantaGame         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The wishlist this participant's Secret Santa will see.
+  wishlistId  String?
+  wishlist    Wishlist?         @relation(fields: [wishlistId], references: [id], onDelete: SetNull)
+  /// Whom this participant gives a gift to; set by the draw.
+  /// @unique: nobody can be drawn twice.
+  recipientId String?           @unique
+  recipient   SantaParticipant? @relation("SantaAssignment", fields: [recipientId], references: [id], onDelete: SetNull)
+  santa       SantaParticipant? @relation("SantaAssignment")
+  exclusionsA SantaExclusion[]  @relation("SantaExclusionA")
+  exclusionsB SantaExclusion[]  @relation("SantaExclusionB")
+  joinedAt    DateTime          @default(now())
+
+  @@unique([gameId, userId])
+  @@index([userId])
+}
+
+/// Two participants who must not be drawn for each other (e.g. a couple).
+/// Stored once per pair, with participantAId < participantBId.
+model SantaExclusion {
+  id             String           @id @default(cuid())
+  gameId         String
+  game           SantaGame        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  participantAId String
+  participantA   SantaParticipant @relation("SantaExclusionA", fields: [participantAId], references: [id], onDelete: Cascade)
+  participantBId String
+  participantB   SantaParticipant @relation("SantaExclusionB", fields: [participantBId], references: [id], onDelete: Cascade)
+
+  @@unique([participantAId, participantBId])
+  @@index([gameId])
 }

@@ -35,6 +35,28 @@ export function isHttpUrl(value: string): boolean {
 export const CURRENCIES = ["UAH", "USD", "EUR", "GBP", "PLN"] as const;
 export const PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
 
+/** "" or "YYYY-MM-DD" from <input type="date"> -> Date (UTC midnight) or null. */
+const optionalDate = z
+  .string()
+  .trim()
+  .refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value), {
+    message: "Pick a valid date",
+  })
+  .transform((value) => (value === "" ? null : new Date(`${value}T00:00:00Z`)))
+  .refine((date) => date === null || !Number.isNaN(date.getTime()), {
+    message: "Pick a valid date",
+  });
+
+/** "" or "1200" / "99,90" -> number or null. */
+const optionalPrice = z
+  .string()
+  .trim()
+  .transform((value) => value.replace(",", "."))
+  .refine((value) => value === "" || /^\d{1,10}(\.\d{1,2})?$/.test(value), {
+    message: "Enter a price like 1200 or 99.90",
+  })
+  .transform((value) => (value === "" ? null : Number(value)));
+
 export const wishlistSchema = z.object({
   title: z
     .string()
@@ -42,18 +64,7 @@ export const wishlistSchema = z.object({
     .min(1, "Give your list a name")
     .max(100, "Must be at most 100 characters"),
   description: optionalText(500),
-  eventDate: z
-    .string()
-    .trim()
-    .refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value), {
-      message: "Pick a valid date",
-    })
-    .transform((value) =>
-      value === "" ? null : new Date(`${value}T00:00:00Z`),
-    )
-    .refine((date) => date === null || !Number.isNaN(date.getTime()), {
-      message: "Pick a valid date",
-    }),
+  eventDate: optionalDate,
 });
 
 export const wishItemSchema = z.object({
@@ -64,23 +75,29 @@ export const wishItemSchema = z.object({
     .max(200, "Must be at most 200 characters"),
   url: optionalHttpUrl,
   imageUrl: optionalHttpUrl,
-  price: z
-    .string()
-    .trim()
-    .transform((value) => value.replace(",", "."))
-    .refine((value) => value === "" || /^\d{1,10}(\.\d{1,2})?$/.test(value), {
-      message: "Enter a price like 1200 or 99.90",
-    })
-    .transform((value) => (value === "" ? null : Number(value))),
+  price: optionalPrice,
   currency: z.enum(CURRENCIES),
   priority: z.enum(PRIORITIES),
   note: optionalText(500),
+});
+
+export const santaGameSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Give your game a name")
+    .max(100, "Must be at most 100 characters"),
+  budget: optionalPrice,
+  currency: z.enum(CURRENCIES),
+  exchangeDate: optionalDate,
 });
 
 export type WishlistFormValues = z.input<typeof wishlistSchema>;
 export type WishlistData = z.output<typeof wishlistSchema>;
 export type WishItemFormValues = z.input<typeof wishItemSchema>;
 export type WishItemData = z.output<typeof wishItemSchema>;
+export type SantaGameFormValues = z.input<typeof santaGameSchema>;
+export type SantaGameData = z.output<typeof santaGameSchema>;
 
 /** Result returned by Server Actions to the form. */
 export type ActionResult =

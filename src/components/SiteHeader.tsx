@@ -48,6 +48,9 @@ async function UserMenu() {
       <Link href="/lists" className="hover:text-stone-900">
         My lists
       </Link>
+      <Link href="/santa" className="hover:text-stone-900">
+        Secret Santa
+      </Link>
       <span className="hidden items-center gap-2 text-stone-800 sm:flex">
         {user.image ? (
           <Image
