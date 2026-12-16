@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { signOutAction } from "@/lib/actions/auth";
 import { getCurrentUser } from "@/lib/current-user";
+import { LogoMark } from "./Logo";
 
 export function SiteHeader() {
   return (
@@ -10,9 +11,10 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4">
         <Link
           href="/"
-          className="text-xl font-bold tracking-tight text-stone-900"
+          className="flex items-center gap-2 text-xl font-bold tracking-tight text-stone-900"
         >
-          🎁 Wishly
+          <LogoMark className="size-7" />
+          Wishly
         </Link>
         {/* The logo is static; the user menu reads the session cookie,
             so it streams in without blocking the rest of the page. */}
