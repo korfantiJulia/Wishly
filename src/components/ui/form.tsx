@@ -26,7 +26,7 @@ export function Field({
         <p
           id={`${htmlFor}-error`}
           role="alert"
-          className="text-sm text-rose-600"
+          className="text-sm text-rose-700"
         >
           {error}
         </p>
