@@ -18,6 +18,9 @@ import {
   type WishItemFormValues,
   wishItemSchema,
 } from "@/lib/schemas";
+import { LinkImporter } from "./LinkImporter";
+
+type ImportHandler = Parameters<typeof LinkImporter>[0]["onImport"];
 
 type Props =
   | {
@@ -56,12 +59,25 @@ export function ItemForm(props: Props) {
     register,
     handleSubmit,
     getValues,
+    setValue,
     setError,
     formState: { errors },
   } = useForm<WishItemFormValues, unknown, WishItemData>({
     resolver: zodResolver(wishItemSchema),
     defaultValues: props.defaultValues ?? emptyItemValues,
   });
+
+  function applyPreview(preview: Parameters<ImportHandler>[0]) {
+    const options = { shouldDirty: true, shouldValidate: true } as const;
+    setValue("url", preview.url, options);
+    if (preview.title) setValue("title", preview.title, options);
+    if (preview.imageUrl) setValue("imageUrl", preview.imageUrl, options);
+    if (preview.price !== null) {
+      setValue("price", String(preview.price), options);
+    }
+    const currency = CURRENCIES.find((c) => c === preview.currency);
+    if (currency) setValue("currency", currency, options);
+  }
 
   const onSubmit = handleSubmit(() => {
     const raw = getValues();
@@ -87,6 +103,8 @@ export function ItemForm(props: Props) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <FormError message={serverError} />
+
+      {props.mode === "create" && <LinkImporter onImport={applyPreview} />}
 
       <Field label="Gift" htmlFor="title" error={errors.title?.message}>
         <input

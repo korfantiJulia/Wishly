@@ -1,0 +1,219 @@
+import { type HTMLElement, parse } from "node-html-parser";
+
+export type LinkPreview = {
+  title: string | null;
+  imageUrl: string | null;
+  price: number | null;
+  currency: string | null;
+};
+
+/**
+ * Extracts product details from a shop page.
+ *
+ * Shops describe products in different ways, so we look at several sources,
+ * from the most to the least reliable:
+ *   1. Open Graph / product meta tags (og:title, product:price:amount…)
+ *   2. JSON-LD structured data (<script type="application/ld+json">, @type Product)
+ *   3. Microdata (itemprop="price")
+ *   4. Plain HTML (<title>)
+ *
+ * Pure function: no network, easy to unit-test with saved HTML pages.
+ */
+export function parseLinkPreview(html: string, pageUrl: string): LinkPreview {
+  const root = parse(html, { comment: false });
+  const meta = readMetaTags(root);
+  const product = findJsonLdProduct(root);
+  const offer = product ? firstOffer(product.offers) : null;
+
+  const title =
+    meta.get("og:title") ??
+    meta.get("twitter:title") ??
+    asText(product?.name) ??
+    clean(root.querySelector("title")?.textContent);
+
+  const image =
+    meta.get("og:image:secure_url") ??
+    meta.get("og:image") ??
+    meta.get("og:image:url") ??
+    meta.get("twitter:image") ??
+    meta.get("twitter:image:src") ??
+    imageFromJsonLd(product?.image) ??
+    clean(root.querySelector('[itemprop="image"]')?.getAttribute("content")) ??
+    clean(root.querySelector('img[itemprop="image"]')?.getAttribute("src"));
+
+  const rawPrice =
+    meta.get("product:price:amount") ??
+    meta.get("og:price:amount") ??
+    asText(offer?.price) ??
+    asText(offer?.lowPrice) ??
+    itempropValue(root, "price");
+
+  const rawCurrency =
+    meta.get("product:price:currency") ??
+    meta.get("og:price:currency") ??
+    asText(offer?.priceCurrency) ??
+    itempropValue(root, "priceCurrency");
+
+  return {
+    title: title ? truncate(title, 200) : null,
+    imageUrl: image ? toAbsoluteHttpUrl(image, pageUrl) : null,
+    price: rawPrice ? parsePrice(rawPrice) : null,
+    currency: rawCurrency ? normalizeCurrency(rawCurrency) : null,
+  };
+}
+
+/** Collects <meta property|name="..." content="..."> into a map (first wins). */
+function readMetaTags(root: HTMLElement): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const tag of root.querySelectorAll("meta")) {
+    const key = (
+      tag.getAttribute("property") ??
+      tag.getAttribute("name") ??
+      tag.getAttribute("itemprop")
+    )
+      ?.trim()
+      .toLowerCase();
+    const content = clean(tag.getAttribute("content"));
+    if (key && content && !map.has(key)) map.set(key, content);
+  }
+  return map;
+}
+
+type JsonObject = Record<string, unknown>;
+
+function findJsonLdProduct(root: HTMLElement): JsonObject | null {
+  for (const script of root.querySelectorAll(
+    'script[type="application/ld+json"]',
+  )) {
+    let data: unknown;
+    try {
+      data = JSON.parse(script.textContent);
+    } catch {
+      continue; // Broken JSON-LD is common, just skip it.
+    }
+    const product = findProduct(data);
+    if (product) return product;
+  }
+  return null;
+}
+
+/** JSON-LD can be an object, an array or a {"@graph": [...]} wrapper. */
+function findProduct(data: unknown, depth = 0): JsonObject | null {
+  if (depth > 5 || data === null || typeof data !== "object") return null;
+  if (Array.isArray(data)) {
+    for (const entry of data) {
+      const found = findProduct(entry, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+  const obj = data as JsonObject;
+  const type = obj["@type"];
+  const types = Array.isArray(type) ? type : [type];
+  if (types.some((t) => typeof t === "string" && /product/i.test(t))) {
+    return obj;
+  }
+  return findProduct(obj["@graph"], depth + 1);
+}
+
+function firstOffer(offers: unknown): JsonObject | null {
+  if (Array.isArray(offers)) return firstOffer(offers[0]);
+  if (offers && typeof offers === "object") {
+    const obj = offers as JsonObject;
+    // AggregateOffer may nest the real offers inside.
+    if (obj.price === undefined && obj.lowPrice === undefined && obj.offers) {
+      return firstOffer(obj.offers);
+    }
+    return obj;
+  }
+  return null;
+}
+
+function imageFromJsonLd(image: unknown): string | null {
+  if (typeof image === "string") return clean(image);
+  if (Array.isArray(image)) return imageFromJsonLd(image[0]);
+  if (image && typeof image === "object") {
+    return asText((image as JsonObject).url);
+  }
+  return null;
+}
+
+function itempropValue(root: HTMLElement, prop: string): string | null {
+  const el = root.querySelector(`[itemprop="${prop}"]`);
+  if (!el) return null;
+  return clean(el.getAttribute("content")) ?? clean(el.textContent);
+}
+
+function asText(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return typeof value === "string" ? clean(value) : null;
+}
+
+function clean(value: string | null | undefined): string | null {
+  const text = value?.replace(/\s+/g, " ").trim();
+  return text ? text : null;
+}
+
+function truncate(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+/**
+ * Turns "1 299,00 грн", "$1,299.99", "1.299,50" or "4500" into a number.
+ * Returns null when the value doesn't look like a price.
+ */
+export function parsePrice(raw: string): number | null {
+  // Keep digits and separators only (also drops currency symbols and NBSP).
+  let value = raw.replace(/[^\d.,]/g, "");
+  if (!/\d/.test(value)) return null;
+
+  const lastComma = value.lastIndexOf(",");
+  const lastDot = value.lastIndexOf(".");
+  if (lastComma !== -1 && lastDot !== -1) {
+    // Both present: the one that comes last is the decimal separator.
+    const decimal = lastComma > lastDot ? "," : ".";
+    const thousands = decimal === "," ? "." : ",";
+    value = value.split(thousands).join("").replace(decimal, ".");
+  } else if (lastComma !== -1) {
+    // "1,299" is thousands; "99,90" is decimals.
+    const decimals = value.length - lastComma - 1;
+    value =
+      decimals === 3 && value.indexOf(",") === lastComma
+        ? value.replace(",", "")
+        : value.split(",").join(".");
+  }
+  // Several dots left means they were thousand separators: "1.299.000".
+  if ((value.match(/\./g) ?? []).length > 1) value = value.split(".").join("");
+
+  const price = Number(value);
+  if (!Number.isFinite(price) || price < 0 || price > 1e10) return null;
+  return Math.round(price * 100) / 100;
+}
+
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  "₴": "UAH",
+  ГРН: "UAH",
+  "ГРН.": "UAH",
+  $: "USD",
+  "€": "EUR",
+  "£": "GBP",
+  ZŁ: "PLN",
+};
+
+export function normalizeCurrency(raw: string): string | null {
+  const value = raw.trim().toUpperCase();
+  if (/^[A-Z]{3}$/.test(value)) return value;
+  return CURRENCY_SYMBOLS[value] ?? null;
+}
+
+/** Resolves relative image paths ("/img/a.jpg", "//cdn…") against the page. */
+export function toAbsoluteHttpUrl(value: string, base: string): string | null {
+  try {
+    const url = new URL(value, base);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
