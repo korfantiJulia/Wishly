@@ -1,13 +1,27 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useState,
+  useTransition,
+} from "react";
 import { Button, inputClass } from "@/components/ui/form";
 import {
   type LinkPreviewResult,
+  getBrowserPreview,
   getLinkPreview,
 } from "@/lib/actions/link-preview";
 
-type Preview = Extract<LinkPreviewResult, { ok: true }>["preview"];
+export type Preview = Extract<LinkPreviewResult, { ok: true }>["preview"];
+export type ImportOptions = {
+  /** Background results must not overwrite what the user already typed. */
+  keepUserEdits?: boolean;
+};
+
+const POLL_INTERVAL_MS = 1000;
+const POLL_LIMIT_MS = 25_000;
 
 /**
  * "Paste a link → we fill in the form". The page is downloaded and parsed on
@@ -16,24 +30,75 @@ type Preview = Extract<LinkPreviewResult, { ok: true }>["preview"];
 export function LinkImporter({
   onImport,
 }: {
-  onImport: (preview: Preview) => void;
+  onImport: (preview: Preview, options?: ImportOptions) => void;
 }) {
   const id = useId();
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<
-    { type: "error" | "success"; message: string } | undefined
+    { type: "error" | "success" | "loading"; message: string } | undefined
   >();
   const [isPending, startTransition] = useTransition();
+  // A background browser job (for shops that block quick previews).
+  const [job, setJob] = useState<{ id: string; url: string }>();
+
+  const onJobFinished = useEffectEvent(
+    (result: Awaited<ReturnType<typeof getBrowserPreview>> | "timeout") => {
+      setJob(undefined);
+      if (result !== "timeout" && result.status === "done") {
+        onImport({ ...result.preview, url: job!.url }, { keepUserEdits: true });
+        setStatus({
+          type: "success",
+          message: "Price and photo loaded. Check the details before saving.",
+        });
+      } else {
+        setStatus({
+          type: "error",
+          message:
+            result !== "timeout" && result.status === "failed"
+              ? result.message
+              : "Loading the price and photo took too long. Add them yourself.",
+        });
+      }
+    },
+  );
+
+  // Polling: simple and good enough for a job that takes a few seconds.
+  useEffect(() => {
+    if (!job) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const startedAt = Date.now();
+
+    async function poll(jobId: string) {
+      const result = await getBrowserPreview(jobId).catch(() => null);
+      if (cancelled) return;
+      if (result?.status === "done" || result?.status === "failed") {
+        return onJobFinished(result);
+      }
+      if (Date.now() - startedAt > POLL_LIMIT_MS) {
+        return onJobFinished("timeout");
+      }
+      timer = setTimeout(() => poll(jobId), POLL_INTERVAL_MS);
+    }
+    timer = setTimeout(() => poll(job.id), POLL_INTERVAL_MS);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [job]);
 
   function importLink() {
     if (!url.trim()) return;
     setStatus(undefined);
+    setJob(undefined);
     startTransition(async () => {
       const result = await getLinkPreview(url);
       if (result.ok) {
         onImport(result.preview);
+        if (result.jobId) setJob({ id: result.jobId, url: result.preview.url });
         setStatus({
-          type: "success",
+          type: result.jobId ? "loading" : "success",
           message:
             result.message ?? "Details filled in. Check them before saving.",
         });
@@ -79,10 +144,17 @@ export function LinkImporter({
       <p
         id={`${id}-status`}
         role="status"
-        className={`text-sm ${status?.type === "error" ? "text-rose-700" : "text-emerald-700"}`}
+        aria-busy={status?.type === "loading"}
+        className={`text-sm ${statusColor[status?.type ?? "success"]}`}
       >
         {status?.message}
       </p>
     </div>
   );
 }
+
+const statusColor = {
+  error: "text-rose-700",
+  success: "text-emerald-700",
+  loading: "text-stone-600",
+};

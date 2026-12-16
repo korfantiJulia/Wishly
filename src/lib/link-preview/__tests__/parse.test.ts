@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  currencyFromPriceText,
   isShopNameOnly,
   normalizeCurrency,
   parseLinkPreview,
@@ -14,6 +15,20 @@ const fixture = (name: string) =>
   readFileSync(join(__dirname, "fixtures", name), "utf8");
 
 describe("parseLinkPreview", () => {
+  it("reads Amazon's own product markup", () => {
+    expect(
+      parseLinkPreview(
+        fixture("amazon-like.html"),
+        "https://www.amazon.pl/dp/X",
+      ),
+    ).toEqual({
+      title: "Wooden Train Set 42",
+      imageUrl: "https://m.media-amazon.com/images/I/train._SL1500_.jpg",
+      price: 219,
+      currency: "PLN",
+    });
+  });
+
   it("reads Open Graph and product meta tags", () => {
     const result = parseLinkPreview(
       fixture("open-graph.html"),
@@ -186,5 +201,18 @@ describe("titleFromUrl", () => {
     expect(titleFromUrl("https://shop.example/item/123456")).toBeNull();
     expect(titleFromUrl("https://shop.example/")).toBeNull();
     expect(titleFromUrl("not a url")).toBeNull();
+  });
+});
+
+describe("currencyFromPriceText", () => {
+  it.each([
+    ["219,00zł", "PLN"],
+    ["€19.99", "EUR"],
+    ["1 299 ₴", "UAH"],
+    ["$5", "USD"],
+    ["42", null],
+    ["12 ¥¥", null],
+  ])("%s -> %s", (text, currency) => {
+    expect(currencyFromPriceText(text)).toBe(currency);
   });
 });
