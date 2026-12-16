@@ -24,6 +24,8 @@ type Props =
   | {
       mode: "create";
       listId: string;
+      /** Details already read from a shop page (the bookmarklet). */
+      initialPreview?: Preview;
       defaultValues?: undefined;
       itemId?: undefined;
     }
@@ -32,6 +34,7 @@ type Props =
       itemId: string;
       defaultValues: WishItemFormValues;
       listId?: undefined;
+      initialPreview?: undefined;
     };
 
 export const emptyItemValues: WishItemFormValues = {
@@ -43,6 +46,23 @@ export const emptyItemValues: WishItemFormValues = {
   priority: "MEDIUM",
   note: "",
 };
+
+function valuesFromPreview(preview: Preview): WishItemFormValues {
+  const currency = CURRENCIES.find((c) => c === preview.currency);
+  return {
+    ...emptyItemValues,
+    url: preview.url,
+    title: preview.title ?? "",
+    imageUrl: preview.imageUrl ?? "",
+    // A price in a currency we don't support would be shown with the wrong
+    // one, so it's left for the user to fill in.
+    price:
+      preview.price === null || (preview.currency && !currency)
+        ? ""
+        : String(preview.price),
+    currency: currency ?? emptyItemValues.currency,
+  };
+}
 
 const priorityOptions = [
   { value: "HIGH", label: "Really want" },
@@ -62,7 +82,11 @@ export function ItemForm(props: Props) {
     formState: { errors },
   } = useForm<WishItemFormValues, unknown, WishItemData>({
     resolver: zodResolver(wishItemSchema),
-    defaultValues: props.defaultValues ?? emptyItemValues,
+    defaultValues:
+      props.defaultValues ??
+      (props.initialPreview
+        ? valuesFromPreview(props.initialPreview)
+        : emptyItemValues),
   });
 
   // Values the link importer put into the form. A later background result
@@ -123,7 +147,9 @@ export function ItemForm(props: Props) {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <FormError message={serverError} />
 
-      {props.mode === "create" && <LinkImporter onImport={applyPreview} />}
+      {props.mode === "create" && !props.initialPreview && (
+        <LinkImporter onImport={applyPreview} />
+      )}
 
       <Field label="Gift" htmlFor="title" error={errors.title?.message}>
         <input
