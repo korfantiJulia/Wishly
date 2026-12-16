@@ -241,3 +241,45 @@ export function isShopNameOnly(title: string, pageUrl: string): boolean {
   }
   return candidates.has(simplify(title));
 }
+
+/**
+ * Guesses a product name from the link itself, for shops that block
+ * automatic requests. Many shops put a readable "slug" in the path:
+ *   amazon.pl/LEGO-Pokémon-SMART-Play/dp/B0GK86VB5T -> "LEGO Pokémon SMART Play"
+ * Picks the path segment with the most real words; IDs, query parameters
+ * and short segments ("dp", "ref=…") are ignored.
+ */
+export function titleFromUrl(rawUrl: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return null;
+  }
+
+  let best: string[] = [];
+  for (const segment of url.pathname.split("/")) {
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(segment);
+    } catch {
+      continue;
+    }
+    if (decoded.includes("=")) continue;
+    const words = decoded
+      .replace(/\.(html?|php|aspx?)$/i, "")
+      .split(/[-_+\s]+/)
+      .filter((word) => /\p{L}/u.test(word) && !looksLikeId(word));
+    if (words.length > best.length) best = words;
+  }
+
+  if (best.length < 2) return null;
+  const title = best.join(" ");
+  return title.charAt(0).toUpperCase() + title.slice(1);
+}
+
+/** "B0GK86VB5T", "p123456", "SKU12345": codes, not words. */
+function looksLikeId(word: string): boolean {
+  const digits = word.replace(/\D/g, "").length;
+  return digits >= 3 && digits >= word.length / 3;
+}

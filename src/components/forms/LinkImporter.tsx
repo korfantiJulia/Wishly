@@ -34,7 +34,8 @@ export function LinkImporter({
         onImport(result.preview);
         setStatus({
           type: "success",
-          message: "Details filled in. Check them before saving.",
+          message:
+            result.message ?? "Details filled in. Check them before saving.",
         });
       } else {
         setStatus({ type: "error", message: result.message });

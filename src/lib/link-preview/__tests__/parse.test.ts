@@ -6,6 +6,7 @@ import {
   normalizeCurrency,
   parseLinkPreview,
   parsePrice,
+  titleFromUrl,
   toAbsoluteHttpUrl,
 } from "../parse";
 
@@ -161,5 +162,29 @@ describe("isShopNameOnly", () => {
     expect(
       isShopNameOnly("Example.co.uk", "https://shop.example.co.uk/x"),
     ).toBe(true);
+  });
+});
+
+describe("titleFromUrl", () => {
+  it("reads the product name from an Amazon link", () => {
+    expect(
+      titleFromUrl(
+        "https://www.amazon.pl/LEGO-Pok%C3%A9mon-SMART-Play-Interaktywna/dp/B0GK86VB5T/ref=asc_df_B0GK86VB5T?psc=1",
+      ),
+    ).toBe("LEGO Pokémon SMART Play Interaktywna");
+  });
+
+  it("drops ids and file extensions", () => {
+    expect(
+      titleFromUrl(
+        "https://shop.example/catalog/wooden-toy-train-p123456.html",
+      ),
+    ).toBe("Wooden toy train");
+  });
+
+  it("returns null when the link has no readable name", () => {
+    expect(titleFromUrl("https://shop.example/item/123456")).toBeNull();
+    expect(titleFromUrl("https://shop.example/")).toBeNull();
+    expect(titleFromUrl("not a url")).toBeNull();
   });
 });

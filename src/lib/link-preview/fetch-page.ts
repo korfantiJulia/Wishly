@@ -9,6 +9,8 @@ const MAX_REDIRECTS = 4;
 const BLOCKED_STATUSES = new Set([401, 403, 429]);
 
 export class LinkPreviewError extends Error {}
+/** The shop refused an automated request (anti-bot protection). */
+export class ShopBlockedError extends LinkPreviewError {}
 
 /**
  * Downloads a page's HTML for the link preview.
@@ -56,7 +58,7 @@ export async function fetchPageHtml(
     if (BLOCKED_STATUSES.has(response.status)) {
       // Big shops often reject requests that don't come from a real browser
       // (anti-bot protection). That's not a bug on our side.
-      throw new LinkPreviewError("This shop doesn't allow automatic previews.");
+      throw new ShopBlockedError("This shop doesn't allow automatic previews.");
     }
 
     if (!response.ok) {
