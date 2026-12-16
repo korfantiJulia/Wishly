@@ -79,8 +79,9 @@ function fromLinkOnly(url: string): LinkPreviewResult {
     ok: true,
     preview: { title, imageUrl: null, price: null, currency: null, url },
     message:
-      "This shop blocks automatic previews, so we took the name from the link. " +
-      "To add a photo, right-click the product image in the shop, choose " +
-      '"Copy image address" and paste it into Image URL.',
+      "This shop blocks automatic previews, so we could only take the name " +
+      "from the link. Add the price yourself. For a photo, right-click the " +
+      'product image in the shop, choose "Copy image address" and paste it ' +
+      "into Image URL.",
   };
 }
