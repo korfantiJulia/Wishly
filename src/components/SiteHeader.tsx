@@ -11,7 +11,7 @@ export function SiteHeader() {
           🎁 Wishly
         </Link>
         <nav className="flex items-center gap-4 text-sm font-medium text-stone-600">
-          <Link href="/" className="hover:text-stone-900">
+          <Link href="/lists" className="hover:text-stone-900">
             My lists
           </Link>
         </nav>

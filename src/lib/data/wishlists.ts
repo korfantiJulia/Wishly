@@ -22,18 +22,28 @@ export function toWishItem(item: DbWishItem): WishItem {
   };
 }
 
-export async function getWishlists() {
+export async function getWishlistsByOwner(ownerId: string) {
   return prisma.wishlist.findMany({
+    where: { ownerId },
     orderBy: { createdAt: "desc" },
     include: { _count: { select: { items: true } } },
   });
 }
 
-export async function getWishlist(id: string) {
-  const list = await prisma.wishlist.findUnique({
-    where: { id },
+/** Returns the list only if it belongs to `ownerId`, otherwise null. */
+export async function getOwnedWishlist(id: string, ownerId: string) {
+  const list = await prisma.wishlist.findFirst({
+    where: { id, ownerId },
     include: { items: { orderBy: { createdAt: "asc" } } },
   });
   if (!list) return null;
   return { ...list, items: list.items.map(toWishItem) };
+}
+
+/** Returns the item only if its list belongs to `ownerId`, otherwise null. */
+export async function getOwnedItem(itemId: string, ownerId: string) {
+  const item = await prisma.wishItem.findFirst({
+    where: { id: itemId, wishlist: { ownerId } },
+  });
+  return item ? toWishItem(item) : null;
 }
