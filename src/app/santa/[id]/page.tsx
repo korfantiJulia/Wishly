@@ -10,7 +10,6 @@ import { SantaDetails } from "@/components/santa/SantaDetails";
 import { StatusBadge } from "@/components/santa/StatusBadge";
 import { WishlistPicker } from "@/components/santa/WishlistPicker";
 import { ActionButton } from "@/components/ui/ActionButton";
-import { linkButtonClass } from "@/components/ui/form";
 import {
   deleteSantaGame,
   drawSantaGame,
@@ -63,14 +62,14 @@ export default async function SantaGamePage({
           heading="Invite people"
           label="Invite link"
         >
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-sand-600">
             Anyone with this link can sign in and join until the names are
             drawn.
           </p>
         </SharePanel>
       )}
 
-      <section className="rounded-2xl border border-stone-200 bg-white p-5">
+      <section className="rounded-[28px] border border-transparent bg-white p-5 shadow-card">
         <WishlistPicker
           gameId={game.id}
           lists={lists.map(({ id, title }) => ({ id, title }))}
@@ -84,7 +83,7 @@ export default async function SantaGamePage({
         <Exclusions game={game} />
       )}
 
-      <div className="flex flex-wrap gap-2 border-t border-stone-200 pt-6">
+      <div className="flex flex-wrap gap-2 border-t border-sand-200 pt-6">
         {game.isOrganizer ? (
           <DeleteButton
             action={deleteSantaGame.bind(null, game.id)}
@@ -111,19 +110,19 @@ export default async function SantaGamePage({
 function WaitingCard({ game }: { game: SantaGameView }) {
   const missing = MIN_SANTA_PARTICIPANTS - game.participants.length;
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+    <section className="flex flex-col gap-3 rounded-[28px] border border-amber-200 bg-amber-50/60 p-5">
       <h2 className="flex items-center gap-2 text-lg font-semibold">
         <Shuffle aria-hidden className="size-5 text-amber-700" />
         Waiting for the draw
       </h2>
       {game.isOrganizer ? (
         <>
-          <p className="text-stone-700">
+          <p className="text-sand-700">
             When everyone has joined, draw the names. After that nobody can join
             or leave, and each person sees only whom they give to — you too.
           </p>
           {missing > 0 ? (
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-sand-600">
               Invite at least {missing} more{" "}
               {missing === 1 ? "person" : "people"} to draw names.
             </p>
@@ -141,7 +140,7 @@ function WaitingCard({ game }: { game: SantaGameView }) {
           )}
         </>
       ) : (
-        <p className="text-stone-700">
+        <p className="text-sand-700">
           {game.organizerName} will draw the names when everyone has joined.
           Meanwhile, pick the wishlist your Secret Santa will see.
         </p>
@@ -154,19 +153,22 @@ function AssignmentCard({ game }: { game: SantaGameView }) {
   const recipient = game.me.recipient;
   if (!recipient) {
     return (
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 text-stone-700">
+      <section className="rounded-[28px] border border-transparent bg-white p-5 text-sand-700 shadow-card">
         The names were drawn before you joined.
       </section>
     );
   }
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/60 p-6">
-      <p className="flex items-center gap-2 text-sm font-medium tracking-wide text-rose-800 uppercase">
+    <section className="flex flex-col gap-3 rounded-card bg-brand-600 p-8 text-sand-50">
+      <p className="flex items-center gap-2 text-sm font-semibold tracking-wider text-sand-50/85 uppercase">
         <Gift aria-hidden className="size-4" />
         You&apos;re the Secret Santa for
       </p>
-      <h2 className="text-3xl font-bold tracking-tight">{recipient.name}</h2>
-      <p className="text-stone-700">
+      {/* The one festive moment: the name is revealed top-down on arrival. */}
+      <h2 className="animate-reveal text-5xl leading-none font-extrabold tracking-[-0.04em] text-balance">
+        {recipient.name}
+      </h2>
+      <p className="text-sand-50/85">
         Keep it secret.
         {game.budget !== null &&
           ` Stay within ${formatPrice(game.budget, game.currency)}.`}
@@ -175,17 +177,17 @@ function AssignmentCard({ game }: { game: SantaGameView }) {
         <div>
           <Link
             href={`/s/${recipient.wishlist.shareId}`}
-            className={linkButtonClass.primary}
+            className="inline-flex press items-center justify-center gap-2 rounded-full bg-sand-50 px-5 py-2.5 text-sm font-semibold text-brand-700 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sand-50"
           >
             Open {recipient.name}&apos;s wishlist
           </Link>
-          <p className="mt-2 text-sm text-stone-600">
+          <p className="mt-3 text-sm text-sand-50/75">
             Reserve a gift there: {recipient.name} won&apos;t see who reserved
             it.
           </p>
         </div>
       ) : (
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-sand-50/75">
           {recipient.name} hasn&apos;t picked a wishlist yet. Check back later.
         </p>
       )}
@@ -203,7 +205,7 @@ function Participants({ game }: { game: SantaGameView }) {
       <h2 id="participants-heading" className="text-lg font-semibold">
         Participants
       </h2>
-      <ul className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
+      <ul className="divide-y divide-sand-100 rounded-[28px] border border-transparent bg-white shadow-card">
         {game.participants.map((p) => (
           <li
             key={p.id}
@@ -212,7 +214,7 @@ function Participants({ game }: { game: SantaGameView }) {
             <span className="flex items-center gap-3">
               <span
                 aria-hidden
-                className="flex size-8 items-center justify-center rounded-full bg-stone-100 text-sm font-semibold text-stone-700"
+                className="flex size-8 items-center justify-center rounded-full bg-sand-100 text-sm font-semibold text-sand-700"
               >
                 {p.name.charAt(0).toUpperCase()}
               </span>
@@ -250,7 +252,7 @@ function Exclusions({ game }: { game: SantaGameView }) {
         <h2 id="exclusions-heading" className="text-lg font-semibold">
           Exclusions
         </h2>
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-sand-600">
           People who shouldn&apos;t draw each other, for example a couple.
         </p>
       </div>
@@ -261,10 +263,10 @@ function Exclusions({ game }: { game: SantaGameView }) {
             return (
               <li
                 key={e.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-2"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-sand-200 bg-white px-4 py-2.5"
               >
                 <span className="flex items-center gap-2 text-sm">
-                  <Ban aria-hidden className="size-4 text-stone-400" />
+                  <Ban aria-hidden className="size-4 text-sand-400" />
                   {pair}
                 </span>
                 <ActionButton
@@ -291,7 +293,7 @@ function Exclusions({ game }: { game: SantaGameView }) {
 
 function Tag({ children }: { children: string }) {
   return (
-    <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
+    <span className="rounded-full bg-sand-100 px-2 py-0.5 text-xs font-medium text-sand-600">
       {children}
     </span>
   );

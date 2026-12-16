@@ -192,14 +192,14 @@ export function ItemForm(props: Props) {
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-sm font-medium text-stone-800">
+        <legend className="mb-1.5 text-sm font-medium text-sand-800">
           How much do you want it?
         </legend>
         <div className="flex flex-wrap gap-2">
           {priorityOptions.map((option) => (
             <label
               key={option.value}
-              className="cursor-pointer rounded-full border border-stone-300 bg-white px-4 py-1.5 text-sm has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50 has-[:checked]:text-rose-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-rose-300"
+              className="cursor-pointer rounded-full border border-sand-300 bg-white px-4 py-1.5 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-300"
             >
               <input
                 type="radio"

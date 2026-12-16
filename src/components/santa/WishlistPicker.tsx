@@ -21,7 +21,7 @@ export function WishlistPicker({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-stone-800">
+      <label htmlFor={id} className="text-sm font-medium text-sand-800">
         Your wishlist for this game
       </label>
       <select
@@ -56,7 +56,7 @@ export function WishlistPicker({
       <p
         id={`${id}-status`}
         role="status"
-        className={`text-sm ${status?.error ? "text-rose-700" : "text-stone-500"}`}
+        className={`text-sm ${status?.error ? "text-red-700" : "text-sand-500"}`}
       >
         {status?.text ??
           (lists.length === 0

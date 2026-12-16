@@ -1,6 +1,7 @@
 import { CalendarDays, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { staggerStyle } from "@/lib/motion";
 import { ItemCard } from "@/components/ItemCard";
 import { PageHeader } from "@/components/PageHeader";
 import { SharePanel } from "@/components/SharePanel";
@@ -25,10 +26,10 @@ export default async function WishlistPage({
     <div className="flex flex-col gap-8">
       <PageHeader title={list.title} backHref="/lists" backLabel="My lists">
         {list.description && (
-          <p className="text-stone-600">{list.description}</p>
+          <p className="text-sand-600">{list.description}</p>
         )}
         {list.eventDate && (
-          <p className="flex items-center gap-1.5 text-sm text-stone-500">
+          <p className="flex items-center gap-1.5 text-sm text-sand-500">
             <CalendarDays aria-hidden className="size-4" />
             {formatDate(list.eventDate)}
           </p>
@@ -63,13 +64,17 @@ export default async function WishlistPage({
 
       <h2 className="sr-only">Gifts</h2>
       {list.items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center text-stone-600">
+        <div className="rounded-[28px] border-2 border-dashed border-sand-300 bg-white px-6 py-12 text-center text-sand-600">
           No gifts yet. Add the first one!
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {list.items.map((item) => (
-            <li key={item.id}>
+        <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {list.items.map((item, index) => (
+            <li
+              key={item.id}
+              className="animate-rise"
+              style={staggerStyle(index)}
+            >
               <ItemCard
                 item={item}
                 actions={

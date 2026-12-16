@@ -71,7 +71,7 @@ export function ReserveControl({
         <Button
           type="button"
           onClick={openNameForm}
-          className="w-full"
+          className="w-full py-3"
           aria-label={`Reserve ${itemTitle}`}
         >
           <Gift aria-hidden className="size-4" />
@@ -80,7 +80,7 @@ export function ReserveControl({
       )}
 
       {optimistic.status === "free" && isAskingName && (
-        <form onSubmit={reserve} className="flex flex-col gap-2">
+        <form onSubmit={reserve} className="flex animate-swap flex-col gap-2">
           <label htmlFor={formId} className="text-sm font-medium">
             Your name
           </label>
@@ -109,13 +109,13 @@ export function ReserveControl({
       )}
 
       {optimistic.status === "reserved" && optimistic.byMe && (
-        <div className="flex flex-col gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
+        <div className="flex animate-swap flex-col gap-2 rounded-inner bg-brand-50 p-3 text-sm text-brand-800">
           <p className="flex items-start gap-2">
             <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>
               Reserved by you
               {optimistic.guestName ? ` (${optimistic.guestName})` : ""}.{" "}
-              <span className="text-emerald-700">
+              <span className="text-brand-700">
                 The owner won&apos;t see it.
               </span>
             </span>
@@ -132,14 +132,14 @@ export function ReserveControl({
       )}
 
       {optimistic.status === "reserved" && !optimistic.byMe && (
-        <p className="flex items-center justify-center gap-2 rounded-xl bg-stone-100 p-3 text-sm font-medium text-stone-600">
+        <p className="flex animate-swap items-center justify-center gap-2 rounded-inner bg-sand-100 p-3 text-sm font-medium text-sand-600">
           <Lock aria-hidden className="size-4" />
           Already reserved by someone
         </p>
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-rose-700">
+        <p role="alert" className="text-sm text-red-700">
           {error}
         </p>
       )}

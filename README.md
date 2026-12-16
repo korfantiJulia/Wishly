@@ -107,6 +107,16 @@ trusted hosts are listed in `remotePatterns`; the rest are rendered
 database, cookies or params streams in behind `<Suspense>`/`loading.tsx`.
 Data is not cached (it changes per user), mutations call `revalidatePath`.
 
+**Design tokens and motion in CSS.** Colors, radii, shadows and easing curves
+live in `@theme` in `globals.css` under semantic names (`brand`, `coral`,
+`sand`), so the whole look can change in one file. Animations are plain CSS
+(no animation library): a press scale on buttons, a staggered fade-and-rise
+for grids, a blur crossfade for reservation states and a one-time reveal of
+the Secret Santa name. Hover effects only apply to devices that can hover,
+and `prefers-reduced-motion` keeps the fades but drops all movement. Gift
+cards in a grid share one height (`auto-rows-fr`, titles clamped to two
+lines).
+
 ## Getting started
 
 Requirements: Node.js 22+ (developed on Node 24), Docker.

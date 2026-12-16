@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Bricolage_Grotesque, Geist } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getBaseUrl } from "@/lib/base-url";
 import "./globals.css";
+
+// Display and body font. It has no Cyrillic, so Geist covers those glyphs.
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin", "latin-ext"],
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,12 +28,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-stone-50 text-stone-900">
+    <html
+      lang="en"
+      className={`${bricolage.variable} ${geistSans.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col bg-sand-50 text-sand-900">
         {/* Lets keyboard users jump over the header. */}
         <a
           href="#content"
-          className="sr-only rounded-full bg-stone-900 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+          className="sr-only rounded-full bg-brand-600 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
         >
           Skip to content
         </a>
@@ -38,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {children}
         </main>
-        <footer className="border-t border-stone-200 py-6 text-center text-sm text-stone-500">
+        <footer className="border-t border-sand-200 py-6 text-center text-sm text-sand-500">
           Wishly · a portfolio project built with Next.js
         </footer>
       </body>

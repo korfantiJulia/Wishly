@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 export const inputClass =
-  "w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-900 shadow-sm placeholder:text-stone-400 focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-200 aria-[invalid=true]:border-rose-500";
+  "w-full rounded-2xl border border-sand-300 bg-white px-4 py-2.5 text-sand-900 placeholder:text-sand-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-200 aria-[invalid=true]:border-red-500";
 
 export function Field({
   label,
@@ -18,7 +18,7 @@ export function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-sm font-medium text-stone-800">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-sand-800">
         {label}
       </label>
       {children}
@@ -26,12 +26,12 @@ export function Field({
         <p
           id={`${htmlFor}-error`}
           role="alert"
-          className="text-sm text-rose-700"
+          className="text-sm text-red-700"
         >
           {error}
         </p>
       ) : (
-        hint && <p className="text-sm text-stone-500">{hint}</p>
+        hint && <p className="text-sm text-sand-500">{hint}</p>
       )}
     </div>
   );
@@ -51,7 +51,7 @@ export function FormError({ message }: { message?: string }) {
   return (
     <p
       role="alert"
-      className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+      className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
     >
       {message}
     </p>
@@ -63,11 +63,11 @@ type ButtonProps = ComponentProps<"button"> & {
 };
 
 const variants = {
-  primary: "bg-rose-600 text-white hover:bg-rose-700 disabled:bg-rose-300",
+  primary: "bg-brand-600 text-sand-50 hover:bg-brand-700 disabled:bg-brand-300",
   secondary:
-    "border border-stone-300 bg-white text-stone-800 hover:bg-stone-100 disabled:text-stone-400",
+    "border border-sand-300 bg-white text-sand-800 hover:bg-sand-100 disabled:text-sand-400",
   danger:
-    "border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 disabled:text-rose-300",
+    "border border-red-200 bg-white text-red-700 hover:bg-red-50 disabled:text-red-300",
 };
 
 export function Button({
@@ -77,7 +77,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
+      className={`inline-flex press items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
       {...props}
     />
   );
@@ -85,7 +85,7 @@ export function Button({
 
 export const linkButtonClass = {
   primary:
-    "inline-flex items-center justify-center gap-2 rounded-full bg-rose-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500",
+    "press inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-sand-50 hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500",
   secondary:
-    "inline-flex items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2 text-sm font-medium text-stone-800 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500",
+    "press inline-flex items-center justify-center gap-2 rounded-full border border-sand-300 bg-white px-5 py-2.5 text-sm font-semibold text-sand-800 hover:border-sand-400 hover:bg-sand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500",
 };

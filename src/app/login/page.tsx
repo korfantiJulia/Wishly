@@ -11,8 +11,8 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="mx-auto flex max-w-sm flex-col gap-6 py-10">
       <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight">Sign in</h1>
-        <p className="mt-2 text-stone-600">
+        <h1 className="text-4xl font-extrabold tracking-[-0.03em]">Sign in</h1>
+        <p className="mt-2 text-sand-600">
           Sign in to create wishlists. Your friends don&apos;t need an account
           to reserve gifts.
         </p>
@@ -35,11 +35,11 @@ async function LoginOptions({
   const hasError = params.error !== undefined;
 
   return (
-    <div className="flex flex-col gap-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+    <div className="flex flex-col gap-6 rounded-[28px] border border-transparent bg-white p-6 shadow-card">
       {hasError && (
         <p
           role="alert"
-          className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           Sign in failed. Please try again.
         </p>
@@ -52,7 +52,7 @@ async function LoginOptions({
           </Button>
         </form>
       ) : (
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-sand-500">
           Google sign-in is not configured. Set <code>AUTH_GOOGLE_ID</code> and{" "}
           <code>AUTH_GOOGLE_SECRET</code> to enable it.
         </p>
@@ -61,11 +61,11 @@ async function LoginOptions({
       {isDevLoginEnabled && (
         <form
           action={signInWithDevLogin}
-          className="flex flex-col gap-3 border-t border-stone-200 pt-5"
+          className="flex flex-col gap-3 border-t border-sand-200 pt-5"
         >
-          <p className="text-sm font-medium text-stone-800">
+          <p className="text-sm font-medium text-sand-800">
             Dev login{" "}
-            <span className="font-normal text-stone-500">
+            <span className="font-normal text-sand-500">
               (local development only)
             </span>
           </p>

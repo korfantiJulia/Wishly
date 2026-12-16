@@ -18,7 +18,7 @@ export default function AppleIcon() {
       }}
     >
       <svg viewBox="0 0 32 32" width="170" height="170">
-        <path d={LOGO_HEART_PATH} fill="#fff" />
+        <path d={LOGO_HEART_PATH} fill="#fdf6ec" />
       </svg>
     </div>,
     size,

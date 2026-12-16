@@ -32,11 +32,11 @@ export function SantaDetails({
 
   return (
     <ul
-      className={`flex flex-wrap gap-x-5 gap-y-2 text-sm text-stone-600 ${className}`}
+      className={`flex flex-wrap gap-x-5 gap-y-2 text-sm text-sand-600 ${className}`}
     >
       {facts.map(({ icon: Icon, text }) => (
         <li key={text} className="flex items-center gap-1.5">
-          <Icon aria-hidden className="size-4 text-stone-400" />
+          <Icon aria-hidden className="size-4 text-sand-400" />
           {text}
         </li>
       ))}

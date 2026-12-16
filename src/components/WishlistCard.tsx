@@ -20,15 +20,15 @@ export function WishlistCard({
   return (
     <Link
       href={href}
-      className="group flex flex-col gap-2 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+      className="group flex h-full hover-lift flex-col gap-2 rounded-[28px] border border-transparent bg-white p-6 shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
     >
-      <h2 className="text-lg font-semibold text-stone-900 group-hover:text-rose-600">
+      <h2 className="line-clamp-2 text-xl font-bold tracking-tight text-sand-900 transition-colors group-hover:text-brand-700">
         {title}
       </h2>
       {description && (
-        <p className="line-clamp-2 text-sm text-stone-600">{description}</p>
+        <p className="line-clamp-2 text-sm text-sand-600">{description}</p>
       )}
-      <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2 text-sm text-stone-500">
+      <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2 text-sm text-sand-500">
         <span className="flex items-center gap-1.5">
           <Gift aria-hidden className="size-4" />
           {pluralize(itemCount, "gift", "gifts")}
