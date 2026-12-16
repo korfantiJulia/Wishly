@@ -52,7 +52,7 @@ export default async function SharedListPage({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-rose-600">
+        <p className="text-sm font-medium text-rose-700">
           {ownerName}&apos;s wishlist
         </p>
         <h1 className="text-3xl font-bold tracking-tight">{list.title}</h1>
@@ -87,6 +87,7 @@ export default async function SharedListPage({
         </p>
       )}
 
+      <h2 className="sr-only">Gifts</h2>
       {shared.items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center text-stone-600">
           This list is empty for now.

@@ -10,8 +10,10 @@ const nextConfig: NextConfig = {
     // Only hosts we trust go through the image optimizer.
     // Images pasted by users from arbitrary shops are rendered `unoptimized`.
     remotePatterns: [
-      new URL("https://images.unsplash.com/**"),
-      // Google profile pictures.
+      // Unsplash sizes images with query params (?w=800), so `search` is
+      // omitted (= any query). new URL("…/**") would require an empty one.
+      { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },
+      // Google profile pictures (no query string).
       new URL("https://lh3.googleusercontent.com/**"),
     ],
   },

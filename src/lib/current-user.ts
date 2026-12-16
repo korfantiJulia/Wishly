@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 
 export type CurrentUser = {
@@ -15,6 +16,11 @@ export type CurrentUser = {
  * so components that use it must sit inside <Suspense>.
  */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
+  // Auth.js generates random values (crypto.getRandomValues) while it sets
+  // itself up, which Next.js rejects during any kind of prerendering,
+  // including runtime prefetches where cookies() is already available.
+  // connection() makes rendering wait for a real request first.
+  await connection();
   const session = await auth();
   const user = session?.user;
   if (!user?.id) return null;

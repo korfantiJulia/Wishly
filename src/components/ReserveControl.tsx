@@ -132,7 +132,7 @@ export function ReserveControl({
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-rose-600">
+        <p role="alert" className="text-sm text-rose-700">
           {error}
         </p>
       )}

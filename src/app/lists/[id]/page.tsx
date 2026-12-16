@@ -57,6 +57,7 @@ export default async function WishlistPage({
         path={`/s/${list.shareId}`}
       />
 
+      <h2 className="sr-only">Gifts</h2>
       {list.items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center text-stone-600">
           No gifts yet. Add the first one!

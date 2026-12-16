@@ -1,36 +1,148 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎁 Wishly — wishlists with secret gift reservations
 
-## Getting Started
+Create a wishlist for any occasion, add gifts by pasting a link from any shop,
+and share one link with friends. Friends **secretly reserve** gifts: other
+guests see that a gift is taken, the owner doesn't — so the surprise survives.
 
-First, run the development server:
+> Live demo: _not deployed yet_ · Built with Next.js 16 (App Router), React 19,
+> Prisma 7, PostgreSQL and Auth.js.
+
+| Owner's list                                      | What a guest sees                                 |
+| ------------------------------------------------- | ------------------------------------------------- |
+| ![Owner view](docs/screenshots/owner-list.png)    | ![Guest view](docs/screenshots/guest-view.png)    |
+| **Owner opens the public link**                   | **Mobile**                                        |
+| ![Owner on the public page](docs/screenshots/owner-public-view.png) | ![Mobile](docs/screenshots/mobile.png) |
+
+## Features
+
+- **Wishlists and gifts** — create, edit, delete; priority, price, notes.
+- **Add a gift by link** — the server downloads the shop page and reads
+  Open Graph, JSON-LD and microdata to fill in title, image and price.
+- **Share link** `/s/[shareId]` — works without an account.
+- **Secret reservations** — guests reserve with their name and can cancel
+  later; the owner never receives reservation data.
+- **Race-safe** — two guests reserving the same gift at once: exactly one wins.
+- **Link previews** in messengers — `generateMetadata` + a generated Open Graph
+  image (with Cyrillic support).
+- **Sign in with Google** (Auth.js), plus a passwordless dev login for local
+  development and tests.
+
+## Tech stack
+
+| Concern         | Choice                                                      |
+| --------------- | ----------------------------------------------------------- |
+| Framework       | Next.js 16 App Router, React 19, TypeScript, Cache Components |
+| Styling         | Tailwind CSS 4                                              |
+| Forms           | react-hook-form + zod (one schema for client and server)    |
+| Database        | PostgreSQL (Docker locally, Neon in production) + Prisma 7  |
+| Auth            | Auth.js v5 with the Prisma adapter, JWT sessions            |
+| Tests           | Vitest (unit), Playwright (e2e, desktop + mobile)           |
+
+## Key decisions and trade-offs
+
+**Hiding reservations on the server, not in the UI.** Hiding a badge with CSS
+would still send the data to the browser (visible in DevTools). The owner's
+query doesn't select reservations at all, and the result is shaped again by a
+pure, unit-tested function (`src/lib/reservations/view.ts`). Other guests only
+learn "taken", never by whom, and the guest token never leaves the server.
+An e2e test asserts that the owner's HTML contains no trace of a reservation.
+
+**Reservations in their own table with `itemId @unique`.** Instead of
+"check if free, then update" (two guests can both pass the check), the action
+simply inserts and lets the database's unique index pick the winner; the
+loser gets a friendly message (`P2002` → "Someone has just reserved this gift").
+A separate table also keeps the owner's queries away from reservation data.
+
+**Guests without accounts.** A random token in an `httpOnly` cookie remembers
+which reservations a browser made, so a guest can cancel only their own.
+
+**Server Actions validate everything again.** They are public HTTP endpoints,
+so every action re-parses input with the same zod schema the form used, and
+ownership is part of each query (`where: { id, ownerId }`).
+`proxy.ts` only does an optimistic redirect; real checks live next to the data.
+
+**Fetching user-supplied URLs (SSRF).** The link preview runs on our server,
+so every hop (including redirects) must resolve to a public IP — no
+`localhost`, private ranges or the cloud metadata endpoint. Requests have a
+timeout and a size limit. Known gap: DNS could change between the check and
+the request (DNS rebinding); pinning the resolved IP would close it.
+
+**Images from arbitrary shops are not optimized.** Routing them through
+`next/image` optimization would turn the app into an open image proxy, so only
+trusted hosts are listed in `remotePatterns`; the rest are rendered
+`unoptimized`.
+
+**Cache Components.** Pages are a static shell; anything that reads the
+database, cookies or params streams in behind `<Suspense>`/`loading.tsx`.
+Data is not cached (it changes per user), mutations call `revalidatePath`.
+
+## Getting started
+
+Requirements: Node.js 22+ (developed on Node 24), Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install                 # also runs `prisma generate`
+cp .env.example .env        # then set AUTH_SECRET (npx auth secret) and AUTH_DEV_LOGIN=true
+npm run db:up               # PostgreSQL in Docker on port 5433
+npm run db:migrate          # apply migrations
+npm run db:seed             # demo user (demo@wishly.local) with two lists
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign in with the dev login (pre-filled with the demo user), or configure Google
+OAuth by setting `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`
+(redirect URI: `http://localhost:3000/api/auth/callback/google`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command              | What it does                                      |
+| -------------------- | ------------------------------------------------- |
+| `npm run dev`        | Development server                                |
+| `npm run build`      | Production build                                  |
+| `npm run lint`       | ESLint                                            |
+| `npm run typecheck`  | Generate route types and run `tsc`                |
+| `npm test`           | Unit tests (Vitest)                               |
+| `npm run test:e2e`   | Builds the app and runs Playwright (needs the DB) |
+| `npm run format`     | Prettier                                          |
+| `npm run db:studio`  | Browse the database                               |
 
-## Learn More
+## Deployment (Vercel + Neon)
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a Neon database and run `npx prisma migrate deploy` against it.
+2. Import the repo on Vercel and set `DATABASE_URL`, `AUTH_SECRET`,
+   `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`. Do **not** set `AUTH_DEV_LOGIN`.
+3. Add `https://<your-domain>/api/auth/callback/google` to the Google OAuth
+   client's redirect URIs.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+  app/                    routes (App Router)
+    lists/…               owner pages (protected)
+    s/[shareId]/          public page + opengraph-image
+    login/                sign-in page
+  auth.ts                 Auth.js config
+  proxy.ts                optimistic auth redirect
+  components/             UI and forms (client components where needed)
+  lib/
+    actions/              Server Actions
+    data/                 database access (server-only)
+    link-preview/         page fetching + HTML parsing (+ tests)
+    reservations/view.ts  who-sees-what rules (+ tests)
+    schemas.ts            zod schemas shared by client and server
+prisma/                   schema, migrations, seed
+e2e/                      Playwright tests
+```
 
-## Deploy on Vercel
+## Testing
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Unit (Vitest):** HTML parser on saved fixture pages (Open Graph, JSON-LD
+  `@graph`, microdata, broken markup), price parsing (`2 899,00 грн`,
+  `$1,299.99`…), the SSRF IP filter and the reservation visibility rules.
+- **E2E (Playwright, desktop + mobile):** auth redirect; owner creates a list →
+  guest reserves → another guest sees "taken" → owner sees nothing; two guests
+  reserving simultaneously.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Lighthouse (production build, local): 92–99 performance, 100 accessibility,
+100 best practices. SEO on share pages is lower on purpose: they are `noindex`.
