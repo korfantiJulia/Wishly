@@ -59,3 +59,26 @@ export async function deleteWishlist(listId: unknown): Promise<void> {
   revalidatePath("/lists");
   redirect("/lists");
 }
+
+/**
+ * Creates a list without leaving the page (used by /add when the user has no
+ * lists yet), so the gift they're adding isn't lost.
+ */
+export async function createQuickWishlist(
+  title: unknown,
+): Promise<{ ok: true; id: string; title: string } | ActionResult> {
+  const userId = await requireUserId();
+  const parsed = wishlistSchema.safeParse({
+    title,
+    description: "",
+    eventDate: "",
+  });
+  if (!parsed.success) return validationError(parsed.error);
+
+  const list = await prisma.wishlist.create({
+    data: { ...parsed.data, ownerId: userId },
+    select: { id: true, title: true },
+  });
+  revalidatePath("/lists");
+  return { ok: true, ...list };
+}

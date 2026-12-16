@@ -17,6 +17,10 @@ import {
   enqueueBrowserPreview,
   readBrowserPreview,
 } from "@/lib/link-preview/queue";
+import {
+  pageCaptureSchema,
+  previewFromCapture,
+} from "@/lib/link-preview/from-page";
 import { isHttpUrl } from "@/lib/schemas";
 
 export type LinkPreviewResult =
@@ -107,9 +111,8 @@ async function whenBlocked(
 
 const MANUAL_HINT =
   "This shop blocks automatic previews, so we could only take the name " +
-  "from the link. Add the price yourself. For a photo, right-click the " +
-  'product image in the shop, choose "Copy image address" and paste it ' +
-  "into Image URL.";
+  "from the link. To get the price and photo too, use the Add to Wishly " +
+  "button below on the product page.";
 
 async function tryEnqueue(url: string, userId: string) {
   if (!isBrowserPreviewEnabled()) return null;
@@ -135,9 +138,9 @@ export async function getBrowserPreview(
   const failed = {
     status: "failed",
     message:
-      "We couldn't load the price and photo from this shop. Add them " +
-      "yourself: for a photo, right-click the product image in the shop, " +
-      'choose "Copy image address" and paste it into Image URL.',
+      "This shop blocks us, so we only took the name from the link. To get " +
+      "the price and photo, use the Add to Wishly button below on the " +
+      "product page.",
   } as const;
 
   if (typeof jobId !== "string" || !UUID.test(jobId)) return failed;
@@ -154,3 +157,23 @@ export async function getBrowserPreview(
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Data sent by the "Add to Wishly" bookmarklet from a page the user has open
+ * in their own browser. No request to the shop is made here, so it works for
+ * shops that block servers.
+ */
+export async function previewFromPage(
+  input: unknown,
+): Promise<LinkPreviewResult> {
+  await requireUserId();
+  const parsed = pageCaptureSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "We couldn't read this page. Fill in the details below.",
+    };
+  }
+  const preview = previewFromCapture(parsed.data);
+  return { ok: true, preview: { ...preview, url: parsed.data.url } };
+}

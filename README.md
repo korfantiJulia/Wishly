@@ -20,6 +20,11 @@ guests see that a gift is taken, the owner doesn't — so the surprise survives.
   Open Graph, JSON-LD and microdata to fill in title, image and price.
   Shops that block automated requests (Amazon) get the name from the link
   right away, and an optional headless-browser worker fills in the rest.
+- **"Add to Wishly" button** (bookmarklet, `/bookmarklet`) — for shops that
+  block servers altogether (Amazon, Sephora). It runs in the user's own
+  browser on the product page, sends only meta tags, the JSON-LD product and
+  a few known elements to `/add` in the URL fragment, and the same parser
+  fills in the form there. No request to the shop is made by our server.
 - **Share link** `/s/[shareId]` — works without an account.
 - **Secret reservations** — guests reserve with their name and can cancel
   later; the owner never receives reservation data.

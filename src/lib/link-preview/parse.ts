@@ -76,8 +76,11 @@ export function parseLinkPreview(html: string, pageUrl: string): LinkPreview {
 // Amazon's own markup (no Open Graph or JSON-LD on product pages).
 // Price selectors are scoped to the main price block: the page lists many
 // other prices (related products, used offers…).
-const SHOP_TITLE = ["#productTitle"];
-const SHOP_PRICE = [
+// Also used by the "Add to Wishly" bookmarklet (src/lib/bookmarklet.ts), which
+// reads these elements in the user's browser.
+export const SHOP_TITLE = ["#productTitle"];
+export const SHOP_IMAGE = ["#landingImage"];
+export const SHOP_PRICE = [
   "#corePrice_feature_div .a-offscreen",
   "#corePriceDisplay_desktop_feature_div .a-offscreen",
   "#apex_desktop .a-offscreen",
@@ -92,7 +95,7 @@ function firstMatch(root: HTMLElement, selectors: string[]) {
 }
 
 function shopImage(root: HTMLElement): string | null {
-  const image = root.querySelector("#landingImage");
+  const image = firstMatch(root, SHOP_IMAGE);
   // data-old-hires is the full-size picture; src may be a small placeholder.
   return (
     clean(image?.getAttribute("data-old-hires")) ??

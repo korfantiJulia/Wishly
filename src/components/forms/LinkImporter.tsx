@@ -1,6 +1,7 @@
 "use client";
 
 import { Wand2 } from "lucide-react";
+import Link from "next/link";
 
 import {
   useEffect,
@@ -154,6 +155,15 @@ export function LinkImporter({
         className={`text-sm ${statusColor[status?.type ?? "success"]}`}
       >
         {status?.message}
+      </p>
+      <p className="text-sm text-sand-600">
+        Amazon, Sephora or another shop that blocks links?{" "}
+        <Link
+          href="/bookmarklet"
+          className="font-medium text-brand-700 underline underline-offset-2"
+        >
+          Use the Add to Wishly button
+        </Link>
       </p>
     </div>
   );
