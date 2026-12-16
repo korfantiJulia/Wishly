@@ -94,3 +94,9 @@ export function validationError(error: z.ZodError): ActionResult {
     fieldErrors: z.flattenError(error).fieldErrors as Record<string, string[]>,
   };
 }
+
+export const guestNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Tell the others who you are")
+  .max(50, "Must be at most 50 characters");

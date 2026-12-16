@@ -84,18 +84,35 @@ enum Priority {
 }
 
 model WishItem {
-  id         String   @id @default(cuid())
-  wishlistId String
-  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
-  title      String
-  url        String?
-  imageUrl   String?
-  price      Decimal? @db.Decimal(12, 2)
-  currency   String   @default("UAH")
-  priority   Priority @default(MEDIUM)
-  note       String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id          String       @id @default(cuid())
+  wishlistId  String
+  wishlist    Wishlist     @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  title       String
+  url         String?
+  imageUrl    String?
+  price       Decimal?     @db.Decimal(12, 2)
+  currency    String       @default("UAH")
+  priority    Priority     @default(MEDIUM)
+  note        String?
+  reservation Reservation?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   @@index([wishlistId])
+}
+
+/// A guest's secret reservation of a gift. Kept in its own table so the
+/// owner's queries never touch it, and so the database itself guarantees
+/// one reservation per gift.
+model Reservation {
+  id         String   @id @default(cuid())
+  /// @unique: two guests reserving at the same moment can't both win.
+  itemId     String   @unique
+  item       WishItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  guestName  String
+  /// Random id stored in the guest's httpOnly cookie; lets them cancel.
+  guestToken String
+  createdAt  DateTime @default(now())
+
+  @@index([guestToken])
 }
