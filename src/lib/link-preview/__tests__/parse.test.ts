@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  isShopNameOnly,
   normalizeCurrency,
   parseLinkPreview,
   parsePrice,
@@ -138,5 +139,27 @@ describe("toAbsoluteHttpUrl", () => {
     expect(toAbsoluteHttpUrl("data:image/png;base64,xx", "https://a.b")).toBe(
       null,
     );
+  });
+});
+
+describe("isShopNameOnly", () => {
+  const url = "https://www.amazon.pl/LEGO-Pokemon/dp/B0GK86VB5T";
+
+  it.each(["Amazon", "Amazon.pl", "  amazon.PL "])(
+    "detects the shop name %j",
+    (title) => {
+      expect(isShopNameOnly(title, url)).toBe(true);
+    },
+  );
+
+  it("accepts real product titles", () => {
+    expect(isShopNameOnly("LEGO Pokémon SMART Play", url)).toBe(false);
+    expect(isShopNameOnly("Amazon Kindle Paperwhite", url)).toBe(false);
+  });
+
+  it("handles multi-part domains", () => {
+    expect(
+      isShopNameOnly("Example.co.uk", "https://shop.example.co.uk/x"),
+    ).toBe(true);
   });
 });

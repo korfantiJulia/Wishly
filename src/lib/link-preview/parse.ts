@@ -217,3 +217,27 @@ export function toAbsoluteHttpUrl(value: string, base: string): string | null {
     return null;
   }
 }
+
+/**
+ * True when a page title is just the shop's own name ("Amazon", "Amazon.pl").
+ * Shops with anti-bot protection often answer automated requests with a
+ * captcha or a generic page instead of the product. Its title and image are
+ * the shop's branding, so filling them in as the gift would be wrong.
+ */
+export function isShopNameOnly(title: string, pageUrl: string): boolean {
+  let host: string;
+  try {
+    host = new URL(pageUrl).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return false;
+  }
+  const simplify = (value: string) =>
+    value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const labels = host.split(".");
+  // "amazon.pl", "pl" and "amazon" all count as the shop's name.
+  const candidates = new Set(labels.map(simplify));
+  for (let i = 0; i < labels.length; i++) {
+    candidates.add(simplify(labels.slice(i).join("")));
+  }
+  return candidates.has(simplify(title));
+}

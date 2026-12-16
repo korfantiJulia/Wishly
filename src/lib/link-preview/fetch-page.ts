@@ -5,6 +5,8 @@ import { isPublicAddress } from "./network";
 const TIMEOUT_MS = 6000;
 const MAX_BYTES = 2 * 1024 * 1024; // Enough for the <head> of any shop page.
 const MAX_REDIRECTS = 4;
+/** Statuses anti-bot protection typically answers with. */
+const BLOCKED_STATUSES = new Set([401, 403, 429]);
 
 export class LinkPreviewError extends Error {}
 
@@ -49,6 +51,12 @@ export async function fetchPageHtml(
       if (!location) break;
       url = new URL(location, url);
       continue;
+    }
+
+    if (BLOCKED_STATUSES.has(response.status)) {
+      // Big shops often reject requests that don't come from a real browser
+      // (anti-bot protection). That's not a bug on our side.
+      throw new LinkPreviewError("This shop doesn't allow automatic previews.");
     }
 
     if (!response.ok) {

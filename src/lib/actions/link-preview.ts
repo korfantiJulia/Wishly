@@ -2,7 +2,11 @@
 
 import { requireUserId } from "@/lib/current-user";
 import { LinkPreviewError, fetchPageHtml } from "@/lib/link-preview/fetch-page";
-import { type LinkPreview, parseLinkPreview } from "@/lib/link-preview/parse";
+import {
+  type LinkPreview,
+  isShopNameOnly,
+  parseLinkPreview,
+} from "@/lib/link-preview/parse";
 import { isHttpUrl } from "@/lib/schemas";
 
 export type LinkPreviewResult =
@@ -30,6 +34,14 @@ export async function getLinkPreview(
         ok: false,
         message:
           "We couldn't find gift details on this page. Fill them in below.",
+      };
+    }
+    if (preview.title && isShopNameOnly(preview.title, finalUrl)) {
+      // A captcha / anti-bot page: its title and image are the shop's logo.
+      return {
+        ok: false,
+        message:
+          "This shop doesn't allow automatic previews. Fill in the details below.",
       };
     }
     return { ok: true, preview: { ...preview, url } };
