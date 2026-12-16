@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CardGridSkeleton } from "@/components/Skeletons";
 import { StatusBadge } from "@/components/santa/StatusBadge";
+import { IconTile } from "@/components/ui/IconTile";
 import { linkButtonClass } from "@/components/ui/form";
 import { requireUserId } from "@/lib/current-user";
 import { getMySantaGames } from "@/lib/data/santa";
@@ -40,9 +41,7 @@ async function MyGames() {
   if (games.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-14 text-center">
-        <span className="flex size-12 items-center justify-center rounded-full bg-rose-50 text-rose-700">
-          <Shuffle aria-hidden className="size-6" />
-        </span>
+        <IconTile icon={Shuffle} size="lg" />
         <h2 className="text-lg font-semibold">No games yet</h2>
         <p className="max-w-sm text-stone-600">
           Start a game and send the invite link to your friends, family or

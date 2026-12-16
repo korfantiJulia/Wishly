@@ -1,3 +1,4 @@
+import { Gift } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { formatPrice } from "@/lib/format";
@@ -32,10 +33,10 @@ export function ItemCard({ item, actions }: Props) {
           />
         ) : (
           <div
-            className="flex h-full items-center justify-center text-5xl"
+            className="flex h-full items-center justify-center text-stone-300"
             aria-hidden
           >
-            🎁
+            <Gift className="size-12" strokeWidth={1.25} />
           </div>
         )}
       </div>

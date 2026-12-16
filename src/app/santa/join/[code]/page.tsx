@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SantaDetails } from "@/components/santa/SantaDetails";
 import { ActionButton } from "@/components/ui/ActionButton";
+import { IconTile } from "@/components/ui/IconTile";
 import { linkButtonClass } from "@/components/ui/form";
 import { joinSantaGame } from "@/lib/actions/santa";
 import { requireUserId } from "@/lib/current-user";
@@ -26,9 +27,7 @@ export default async function JoinSantaPage({
 
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center gap-5 rounded-2xl border border-stone-200 bg-white px-6 py-10 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-rose-50 text-rose-700">
-        <Shuffle aria-hidden className="size-6" />
-      </span>
+      <IconTile icon={Shuffle} size="lg" />
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium text-stone-500">
           You&apos;re invited to a Secret Santa

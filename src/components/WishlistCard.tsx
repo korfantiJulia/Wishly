@@ -1,3 +1,4 @@
+import { CalendarDays, Gift } from "lucide-react";
 import Link from "next/link";
 import { formatDate, pluralize } from "@/lib/format";
 
@@ -28,8 +29,16 @@ export function WishlistCard({
         <p className="line-clamp-2 text-sm text-stone-600">{description}</p>
       )}
       <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2 text-sm text-stone-500">
-        <span>{pluralize(itemCount, "gift", "gifts")}</span>
-        {eventDate && <span>📅 {formatDate(eventDate)}</span>}
+        <span className="flex items-center gap-1.5">
+          <Gift aria-hidden className="size-4" />
+          {pluralize(itemCount, "gift", "gifts")}
+        </span>
+        {eventDate && (
+          <span className="flex items-center gap-1.5">
+            <CalendarDays aria-hidden className="size-4" />
+            {formatDate(eventDate)}
+          </span>
+        )}
       </div>
     </Link>
   );

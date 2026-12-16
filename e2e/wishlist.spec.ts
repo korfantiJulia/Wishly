@@ -14,7 +14,7 @@ test("owner creates a list, a guest secretly reserves a gift", async ({
   // ── Owner creates a list with one gift ──────────────────────────────
   await signIn(page, "Olena", uniqueEmail("owner"));
 
-  await page.getByRole("link", { name: "+ New list" }).click();
+  await page.getByRole("link", { name: "New list" }).click();
   await page.getByRole("button", { name: "Create list" }).click();
   await expect(page.getByText("Give your list a name")).toBeVisible();
 
@@ -24,7 +24,7 @@ test("owner creates a list, a guest secretly reserves a gift", async ({
     page.getByRole("heading", { level: 1, name: "День народження" }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "+ Add gift" }).click();
+  await page.getByRole("link", { name: "Add gift" }).click();
   await page.getByLabel("Gift").fill("Film camera");
   await page.getByLabel("Price").fill("4500");
   await page.getByRole("button", { name: "Add gift" }).click();
@@ -76,10 +76,10 @@ test("only one of two simultaneous reservations wins", async ({
   browser,
 }) => {
   await signIn(page, "Owner", uniqueEmail("race-owner"));
-  await page.getByRole("link", { name: "+ New list" }).click();
+  await page.getByRole("link", { name: "New list" }).click();
   await page.getByLabel("Title").fill("Race");
   await page.getByRole("button", { name: "Create list" }).click();
-  await page.getByRole("link", { name: "+ Add gift" }).click();
+  await page.getByRole("link", { name: "Add gift" }).click();
   await page.getByLabel("Gift").fill("Rare vinyl");
   await page.getByRole("button", { name: "Add gift" }).click();
   // Wait for the redirect back to the list: a hidden (Activity) copy of the
