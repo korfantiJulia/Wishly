@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  images: {
+    // Only hosts we trust go through the image optimizer.
+    // Images pasted by users from arbitrary shops are rendered `unoptimized`.
+    remotePatterns: [new URL("https://images.unsplash.com/**")],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
