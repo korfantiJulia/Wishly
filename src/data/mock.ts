@@ -98,7 +98,3 @@ export const mockWishlists: WishlistWithItems[] = [
     ],
   },
 ];
-
-export function getMockWishlist(id: string) {
-  return mockWishlists.find((list) => list.id === id);
-}

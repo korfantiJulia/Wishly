@@ -18,11 +18,3 @@ export async function newVisitor(browser: Browser) {
   const context = await browser.newContext();
   return context.newPage();
 }
-
-/**
- * With Cache Components, pages you navigated away from stay in the DOM
- * (hidden by React <Activity>). Scope locators to the visible <main>.
- */
-export function visible(page: Page) {
-  return page.locator("main").filter({ visible: true });
-}
