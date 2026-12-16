@@ -144,7 +144,7 @@ export function LinkImporter({
           disabled={isPending || !url.trim()}
           className="shrink-0"
         >
-          {isPending ? "Filling in…" : "Autofill"}
+          {isPending ? "Adding…" : "Add"}
         </Button>
       </div>
       <p
