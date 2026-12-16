@@ -18,6 +18,8 @@ guests see that a gift is taken, the owner doesn't — so the surprise survives.
 - **Wishlists and gifts** — create, edit, delete; priority, price, notes.
 - **Add a gift by link** — the server downloads the shop page and reads
   Open Graph, JSON-LD and microdata to fill in title, image and price.
+  Shops that block automated requests (Amazon) get the name from the link
+  right away, and an optional headless-browser worker fills in the rest.
 - **Share link** `/s/[shareId]` — works without an account.
 - **Secret reservations** — guests reserve with their name and can cancel
   later; the owner never receives reservation data.
@@ -67,6 +69,24 @@ so every hop (including redirects) must resolve to a public IP — no
 timeout and a size limit. Known gap: DNS could change between the check and
 the request (DNS rebinding); pinning the resolved IP would close it.
 
+**Headless-browser fallback for blocked shops.** Some shops (Amazon) answer a
+plain `fetch()` with a captcha page. The form then fills in the name from the
+URL slug at once and enqueues a job (pg-boss on the same Postgres). A separate
+worker process (`npm run worker:preview`) opens the page in headless Chromium
+and stores the parsed result on the job, while the form polls for it and only
+fills fields the user hasn't edited. Why this shape:
+- Chromium stays out of the Next.js process: it is heavy, can hang, and
+  doesn't run on serverless hosting. The site keeps working without it.
+- Kept cheap: one shared browser, 2 pages at a time, JavaScript off, only the
+  main HTML document is downloaded (images, CSS, scripts, iframes are aborted),
+  results cached for an hour, at most 3 queued jobs per user.
+- Off by default (`BROWSER_PREVIEW_ENABLED`). It worked against Amazon from a
+  home connection; datacenter IPs and frequent requests are likely to get a
+  captcha again, and scraping may go against a shop's terms.
+- SSRF: the start URL, every request let through and the final URL are
+  checked, but Chromium follows redirects and resolves DNS on its own, so the
+  worker must run in a network without access to internal services.
+
 **Images from arbitrary shops are not optimized.** Routing them through
 `next/image` optimization would turn the app into an open image proxy, so only
 trusted hosts are listed in `remotePatterns`; the rest are rendered
@@ -89,22 +109,31 @@ npm run db:seed             # demo user (demo@wishly.local) with two lists
 npm run dev                 # http://localhost:3000
 ```
 
+Optional: to fill in price and photo for shops that block previews (Amazon),
+set `BROWSER_PREVIEW_ENABLED=true` and run the worker next to the app:
+
+```bash
+npx playwright install chromium-headless-shell   # once
+npm run worker:preview
+```
+
 Sign in with the dev login (pre-filled with the demo user), or configure Google
 OAuth by setting `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`
 (redirect URI: `http://localhost:3000/api/auth/callback/google`).
 
 ### Scripts
 
-| Command              | What it does                                      |
-| -------------------- | ------------------------------------------------- |
-| `npm run dev`        | Development server                                |
-| `npm run build`      | Production build                                  |
-| `npm run lint`       | ESLint                                            |
-| `npm run typecheck`  | Generate route types and run `tsc`                |
-| `npm test`           | Unit tests (Vitest)                               |
-| `npm run test:e2e`   | Builds the app and runs Playwright (needs the DB) |
-| `npm run format`     | Prettier                                          |
-| `npm run db:studio`  | Browse the database                               |
+| Command                  | What it does                                         |
+| ------------------------ | ---------------------------------------------------- |
+| `npm run dev`            | Development server                                   |
+| `npm run build`          | Production build                                     |
+| `npm run lint`           | ESLint                                               |
+| `npm run typecheck`      | Generate route types and run `tsc`                   |
+| `npm test`               | Unit tests (Vitest)                                  |
+| `npm run test:e2e`       | Builds the app and runs Playwright (needs the DB)    |
+| `npm run worker:preview` | Headless-browser worker for blocked shops (optional) |
+| `npm run format`         | Prettier                                             |
+| `npm run db:studio`      | Browse the database                                  |
 
 ## Deployment (Vercel + Neon)
 
@@ -128,11 +157,13 @@ src/
   lib/
     actions/              Server Actions
     data/                 database access (server-only)
-    link-preview/         page fetching + HTML parsing (+ tests)
+    link-preview/         page fetching + HTML parsing (+ tests),
+                          browser fallback queue (queue.ts, browser-*.ts)
     reservations/view.ts  who-sees-what rules (+ tests)
     schemas.ts            zod schemas shared by client and server
 prisma/                   schema, migrations, seed
 e2e/                      Playwright tests
+scripts/                  link-preview-worker.ts (headless-browser worker)
 ```
 
 ## Testing

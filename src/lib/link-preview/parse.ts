@@ -15,7 +15,8 @@ export type LinkPreview = {
  *   1. Open Graph / product meta tags (og:title, product:price:amount…)
  *   2. JSON-LD structured data (<script type="application/ld+json">, @type Product)
  *   3. Microdata (itemprop="price")
- *   4. Plain HTML (<title>)
+ *   4. Known shop markup (Amazon has none of the above, only its own ids)
+ *   5. Plain HTML (<title>)
  *
  * Pure function: no network, easy to unit-test with saved HTML pages.
  */
@@ -29,6 +30,7 @@ export function parseLinkPreview(html: string, pageUrl: string): LinkPreview {
     meta.get("og:title") ??
     meta.get("twitter:title") ??
     asText(product?.name) ??
+    clean(firstMatch(root, SHOP_TITLE)?.textContent) ??
     clean(root.querySelector("title")?.textContent);
 
   const image =
@@ -39,7 +41,8 @@ export function parseLinkPreview(html: string, pageUrl: string): LinkPreview {
     meta.get("twitter:image:src") ??
     imageFromJsonLd(product?.image) ??
     clean(root.querySelector('[itemprop="image"]')?.getAttribute("content")) ??
-    clean(root.querySelector('img[itemprop="image"]')?.getAttribute("src"));
+    clean(root.querySelector('img[itemprop="image"]')?.getAttribute("src")) ??
+    shopImage(root);
 
   const rawPrice =
     meta.get("product:price:amount") ??
@@ -47,19 +50,60 @@ export function parseLinkPreview(html: string, pageUrl: string): LinkPreview {
     asText(offer?.price) ??
     asText(offer?.lowPrice) ??
     itempropValue(root, "price");
+  const shopPrice = rawPrice
+    ? null
+    : clean(firstMatch(root, SHOP_PRICE)?.textContent);
 
   const rawCurrency =
     meta.get("product:price:currency") ??
     meta.get("og:price:currency") ??
     asText(offer?.priceCurrency) ??
-    itempropValue(root, "priceCurrency");
+    itempropValue(root, "priceCurrency") ??
+    (shopPrice ? currencyFromPriceText(shopPrice) : null);
 
   return {
     title: title ? truncate(title, 200) : null,
     imageUrl: image ? toAbsoluteHttpUrl(image, pageUrl) : null,
-    price: rawPrice ? parsePrice(rawPrice) : null,
+    price: rawPrice
+      ? parsePrice(rawPrice)
+      : shopPrice
+        ? parsePrice(shopPrice)
+        : null,
     currency: rawCurrency ? normalizeCurrency(rawCurrency) : null,
   };
+}
+
+// Amazon's own markup (no Open Graph or JSON-LD on product pages).
+// Price selectors are scoped to the main price block: the page lists many
+// other prices (related products, used offers…).
+const SHOP_TITLE = ["#productTitle"];
+const SHOP_PRICE = [
+  "#corePrice_feature_div .a-offscreen",
+  "#corePriceDisplay_desktop_feature_div .a-offscreen",
+  "#apex_desktop .a-offscreen",
+];
+
+function firstMatch(root: HTMLElement, selectors: string[]) {
+  for (const selector of selectors) {
+    const element = root.querySelector(selector);
+    if (element) return element;
+  }
+  return null;
+}
+
+function shopImage(root: HTMLElement): string | null {
+  const image = root.querySelector("#landingImage");
+  // data-old-hires is the full-size picture; src may be a small placeholder.
+  return (
+    clean(image?.getAttribute("data-old-hires")) ??
+    clean(image?.getAttribute("src"))
+  );
+}
+
+/** "219,00zł" -> "PLN", "€19.99" -> "EUR". */
+export function currencyFromPriceText(text: string): string | null {
+  const symbol = text.replace(/[\d\s.,\u00a0]/g, "");
+  return symbol ? normalizeCurrency(symbol) : null;
 }
 
 /** Collects <meta property|name="..." content="..."> into a map (first wins). */

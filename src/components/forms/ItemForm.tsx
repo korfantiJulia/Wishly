@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import {
   Button,
@@ -18,9 +18,7 @@ import {
   type WishItemFormValues,
   wishItemSchema,
 } from "@/lib/schemas";
-import { LinkImporter } from "./LinkImporter";
-
-type ImportHandler = Parameters<typeof LinkImporter>[0]["onImport"];
+import { type ImportOptions, LinkImporter, type Preview } from "./LinkImporter";
 
 type Props =
   | {
@@ -67,16 +65,37 @@ export function ItemForm(props: Props) {
     defaultValues: props.defaultValues ?? emptyItemValues,
   });
 
-  function applyPreview(preview: Parameters<ImportHandler>[0]) {
+  // Values the link importer put into the form. A later background result
+  // may replace them, but never something the user typed.
+  const autoFilled = useRef<Partial<WishItemFormValues>>({});
+
+  function applyPreview(
+    preview: Preview,
+    { keepUserEdits }: ImportOptions = {},
+  ) {
     const options = { shouldDirty: true, shouldValidate: true } as const;
-    setValue("url", preview.url, options);
-    if (preview.title) setValue("title", preview.title, options);
-    if (preview.imageUrl) setValue("imageUrl", preview.imageUrl, options);
-    if (preview.price !== null) {
-      setValue("price", String(preview.price), options);
-    }
+    const fill = (
+      name: "url" | "title" | "imageUrl" | "price",
+      value: string,
+    ) => {
+      const current = getValues(name);
+      const untouched = !current || current === autoFilled.current[name];
+      if (keepUserEdits && !untouched) return false;
+      setValue(name, value, options);
+      autoFilled.current[name] = value;
+      return true;
+    };
+
+    fill("url", preview.url);
+    if (preview.title) fill("title", preview.title);
+    if (preview.imageUrl) fill("imageUrl", preview.imageUrl);
+    const priceFilled =
+      preview.price !== null && fill("price", String(preview.price));
     const currency = CURRENCIES.find((c) => c === preview.currency);
-    if (currency) setValue("currency", currency, options);
+    // The currency belongs to the price: keep the user's pair together.
+    if (currency && (priceFilled || !keepUserEdits)) {
+      setValue("currency", currency, options);
+    }
   }
 
   const onSubmit = handleSubmit(() => {

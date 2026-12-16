@@ -1,4 +1,6 @@
+import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
+import { LinkPreviewError } from "./errors";
 
 /**
  * Returns false for loopback, private, link-local and other reserved ranges
@@ -34,4 +36,31 @@ function isPublicIPv6(address: string): boolean {
   if (/^fe[89ab]/.test(value)) return false; // link-local fe80::/10
   if (value.startsWith("ff")) return false; // multicast
   return true;
+}
+
+/**
+ * Throws unless the URL is http(s) and its host resolves only to public IP
+ * addresses. Shared by the plain fetch and the headless-browser worker.
+ */
+export async function assertPublicHost(url: URL) {
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new LinkPreviewError("Only http and https links are supported.");
+  }
+  if (url.username || url.password) {
+    throw new LinkPreviewError("Links with credentials are not supported.");
+  }
+  let addresses: { address: string }[];
+  try {
+    addresses = await lookup(url.hostname.replace(/^\[|\]$/g, ""), {
+      all: true,
+    });
+  } catch {
+    throw new LinkPreviewError("This website doesn't seem to exist.");
+  }
+  if (
+    addresses.length === 0 ||
+    !addresses.every((a) => isPublicAddress(a.address))
+  ) {
+    throw new LinkPreviewError("This address is not allowed.");
+  }
 }
