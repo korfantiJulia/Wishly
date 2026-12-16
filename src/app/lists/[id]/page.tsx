@@ -1,18 +1,13 @@
 import { notFound } from "next/navigation";
 import { ItemCard } from "@/components/ItemCard";
-import { getMockWishlist, mockWishlists } from "@/data/mock";
+import { getWishlist } from "@/lib/data/wishlists";
 import { formatDate } from "@/lib/format";
-
-// Mock data is known at build time, so every list page can be prerendered.
-export function generateStaticParams() {
-  return mockWishlists.map((list) => ({ id: list.id }));
-}
 
 export default async function WishlistPage({
   params,
 }: PageProps<"/lists/[id]">) {
   const { id } = await params;
-  const list = getMockWishlist(id);
+  const list = await getWishlist(id);
   if (!list) notFound();
 
   return (

@@ -1,0 +1,18 @@
+# Local PostgreSQL for development and e2e tests.
+# Start: docker compose up -d   Stop: docker compose down
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wishly
+      POSTGRES_PASSWORD: wishly
+      POSTGRES_DB: wishly
+    ports:
+      # 5433 on the host, so it doesn't clash with a locally installed Postgres.
+      - "5433:5432"
+    volumes:
+      - wishly-db:/var/lib/postgresql/data
+
+volumes:
+  wishly-db:
