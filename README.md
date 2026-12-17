@@ -1,4 +1,6 @@
-# Wishly - wishlists with secret gift reservations
+# Wishly — wishlists with secret gift reservations
+
+[![CI](https://github.com/korfantiJulia/Wishly/actions/workflows/ci.yml/badge.svg)](https://github.com/korfantiJulia/Wishly/actions/workflows/ci.yml)
 
 Create a wishlist for any occasion, add gifts by pasting a link from any shop,
 and share one link with friends. Friends **secretly reserve** gifts: other
@@ -8,11 +10,11 @@ guests see that a gift is taken, the owner doesn't — so the surprise survives.
 > _Try the demo_, no sign-up needed) · Built with Next.js 16 (App Router), React 19,
 > Prisma 7, PostgreSQL and Auth.js.
 
-| Owner's list                                      | What a guest sees                                 |
-| ------------------------------------------------- | ------------------------------------------------- |
-| ![Owner view](docs/screenshots/owner-list.png)    | ![Guest view](docs/screenshots/guest-view.png)    |
-| **Owner opens the public link**                   | **Mobile**                                        |
-| ![Owner on the public page](docs/screenshots/owner-public-view.png) | ![Mobile](docs/screenshots/mobile.png) |
+| Owner's list                                   | What a guest sees                              |
+| ---------------------------------------------- | ---------------------------------------------- |
+| ![Owner view](docs/screenshots/owner-list.png) | ![Guest view](docs/screenshots/guest-view.png) |
+| **Secret Santa after the draw**                | **Mobile**                                     |
+| ![Secret Santa](docs/screenshots/santa.png)    | ![Mobile](docs/screenshots/mobile.png)         |
 
 ## Features
 
@@ -37,6 +39,9 @@ guests see that a gift is taken, the owner doesn't — so the surprise survives.
   image (with Cyrillic support).
 - **Try the demo** — one click creates a temporary account with sample lists,
   a reserved gift and a drawn Secret Santa game; it's deleted after 24 hours.
+- **Privacy and account deletion** — `/privacy` explains what is stored;
+  `/account` deletes the account with all its data, and its sessions stop
+  working at once on every device.
 - **Sign in with Google** (Auth.js), plus a passwordless dev login for local
   development and tests.
 
@@ -217,9 +222,14 @@ scripts/                  link-preview-worker.ts (headless-browser worker)
 - **Unit (Vitest):** HTML parser on saved fixture pages (Open Graph, JSON-LD
   `@graph`, microdata, broken markup), price parsing (`2 899,00 грн`,
   `$1,299.99`…), the SSRF IP filter and the reservation visibility rules.
+- **Unit (Vitest), continued:** the Secret Santa draw (exclusions, impossible
+  draws, a seeded random) and the bookmarklet data parser — 85 tests in all.
 - **E2E (Playwright, desktop + mobile):** auth redirect; owner creates a list →
   guest reserves → another guest sees "taken" → owner sees nothing; two guests
-  reserving simultaneously.
+  reserving simultaneously; a full Secret Santa game; the "Add to Wishly"
+  bookmarklet on a saved shop page; the demo account; deleting an account.
+- **CI (GitHub Actions):** lint, formatting, types, unit and e2e tests against
+  a Postgres service on every push and pull request.
 
 Lighthouse (production build, local): 92–99 performance, 100 accessibility,
 100 best practices. SEO on share pages is lower on purpose: they are `noindex`.
