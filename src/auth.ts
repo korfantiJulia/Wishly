@@ -4,6 +4,8 @@ import type { Provider } from "next-auth/providers";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { z } from "zod";
+import { createDemoAccount } from "@/lib/demo/demo-account";
+import { isDemoLoginEnabled } from "@/lib/demo/rules";
 import { prisma } from "@/lib/prisma";
 
 export const isGoogleEnabled = Boolean(
@@ -26,6 +28,18 @@ const devLoginSchema = z.object({
 const providers: Provider[] = [];
 
 if (isGoogleEnabled) providers.push(Google);
+
+if (isDemoLoginEnabled) {
+  providers.push(
+    Credentials({
+      id: "demo",
+      name: "Demo",
+      credentials: {},
+      // No input: every press creates a fresh demo account with sample data.
+      authorize: () => createDemoAccount(),
+    }),
+  );
+}
 
 if (isDevLoginEnabled) {
   providers.push(

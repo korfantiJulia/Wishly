@@ -28,6 +28,15 @@ export async function signInWithDevLogin(formData: FormData) {
   }
 }
 
+export async function signInAsDemo() {
+  try {
+    await signIn("demo", { redirectTo: "/lists" });
+  } catch (error) {
+    if (error instanceof AuthError) redirect("/login?error=demo");
+    throw error;
+  }
+}
+
 export async function signOutAction() {
   await signOut({ redirectTo: "/" });
 }

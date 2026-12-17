@@ -10,7 +10,9 @@ export default async function globalTeardown() {
   const client = new Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
   try {
-    await client.query(`DELETE FROM "User" WHERE email LIKE '%@e2e.test'`);
+    await client.query(
+      `DELETE FROM "User" WHERE email LIKE '%@e2e.test' OR email LIKE '%@demo.wishly.invalid'`,
+    );
   } finally {
     await client.end();
   }
