@@ -4,7 +4,8 @@ Create a wishlist for any occasion, add gifts by pasting a link from any shop,
 and share one link with friends. Friends **secretly reserve** gifts: other
 guests see that a gift is taken, the owner doesn't — so the surprise survives.
 
-> Live demo: _not deployed yet_ · Built with Next.js 16 (App Router), React 19,
+> **Live demo: [wishly-rosy.vercel.app](https://wishly-rosy.vercel.app)** (press
+> _Try the demo_, no sign-up needed) · Built with Next.js 16 (App Router), React 19,
 > Prisma 7, PostgreSQL and Auth.js.
 
 | Owner's list                                      | What a guest sees                                 |
