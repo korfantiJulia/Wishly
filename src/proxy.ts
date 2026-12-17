@@ -19,5 +19,5 @@ export const proxy = auth((request) => {
 });
 
 export const config = {
-  matcher: ["/lists/:path*", "/santa/:path*"],
+  matcher: ["/lists/:path*", "/santa/:path*", "/account"],
 };

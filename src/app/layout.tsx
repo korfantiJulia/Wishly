@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Bricolage_Grotesque, Geist } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getBaseUrl } from "@/lib/base-url";
@@ -48,7 +49,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <footer className="border-t border-sand-200 py-6 text-center text-sm text-sand-500">
-          Wishly · a portfolio project built with Next.js
+          <p>Wishly · a portfolio project built with Next.js</p>
+          <nav aria-label="Footer" className="mt-2 flex justify-center gap-4">
+            <Link href="/privacy" className="hover:text-sand-800">
+              Privacy
+            </Link>
+            <a
+              href="https://github.com/korfantiJulia/Wishly"
+              className="hover:text-sand-800"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Source on GitHub
+            </a>
+          </nav>
         </footer>
       </body>
     </html>

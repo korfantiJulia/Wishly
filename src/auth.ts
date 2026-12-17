@@ -70,6 +70,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   pages: { signIn: "/login" },
   callbacks: {
+    async jwt({ token, trigger }) {
+      // A JWT stays valid until it expires, even if the account is gone.
+      // Checking that the user still exists makes a deleted account's
+      // session useless at once, on every device (one primary-key lookup).
+      if (trigger || !token.sub) return token; // Just signed in.
+      const user = await prisma.user.findUnique({
+        where: { id: token.sub },
+        select: { id: true },
+      });
+      return user ? token : null;
+    },
     session({ session, token }) {
       // Expose the user id to the app; `sub` holds it in the JWT.
       if (token.sub) session.user.id = token.sub;

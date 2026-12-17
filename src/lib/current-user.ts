@@ -44,3 +44,10 @@ export async function requireUserId(): Promise<string> {
   if (!user) redirect("/login");
   return user.id;
 }
+
+/** Like requireUserId, for pages that show the user's details. */
+export async function requireUser(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return user;
+}

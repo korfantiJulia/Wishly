@@ -52,7 +52,11 @@ async function UserMenu() {
       <Link href="/santa" className="hover:text-sand-900">
         Secret Santa
       </Link>
-      <span className="hidden items-center gap-2 text-sand-800 sm:flex">
+      <Link
+        href="/account"
+        title="Account"
+        className="hidden items-center gap-2 text-sand-800 hover:text-sand-900 sm:flex"
+      >
         {user.image ? (
           <Image
             src={user.image}
@@ -70,7 +74,7 @@ async function UserMenu() {
           </span>
         )}
         {user.name}
-      </span>
+      </Link>
       {isDemoEmail(user.email) && (
         <span
           title={`Demo data is deleted after ${DEMO_TTL_HOURS} hours`}
