@@ -1,4 +1,4 @@
-# 🎁 Wishly — wishlists with secret gift reservations
+# Wishly - wishlists with secret gift reservations
 
 Create a wishlist for any occasion, add gifts by pasting a link from any shop,
 and share one link with friends. Friends **secretly reserve** gifts: other
@@ -34,6 +34,8 @@ guests see that a gift is taken, the owner doesn't — so the surprise survives.
   give to and gets their recipient's wishlist to reserve a gift secretly.
 - **Link previews** in messengers — `generateMetadata` + a generated Open Graph
   image (with Cyrillic support).
+- **Try the demo** — one click creates a temporary account with sample lists,
+  a reserved gift and a drawn Secret Santa game; it's deleted after 24 hours.
 - **Sign in with Google** (Auth.js), plus a passwordless dev login for local
   development and tests.
 
@@ -163,11 +165,26 @@ OAuth by setting `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`
 
 ## Deployment (Vercel + Neon)
 
-1. Create a Neon database and run `npx prisma migrate deploy` against it.
-2. Import the repo on Vercel and set `DATABASE_URL`, `AUTH_SECRET`,
-   `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`. Do **not** set `AUTH_DEV_LOGIN`.
-3. Add `https://<your-domain>/api/auth/callback/google` to the Google OAuth
-   client's redirect URIs.
+1. Import the GitHub repo on [Vercel](https://vercel.com/new). Keep the
+   defaults: the `vercel-build` script runs `prisma migrate deploy` and then
+   `next build`, so the database schema is updated on every deploy.
+2. In the project, open **Storage → Create → Neon** and connect it. This sets
+   `DATABASE_URL` (pooled, for the app) and `DATABASE_URL_UNPOOLED` (direct,
+   for migrations).
+3. In **Settings → Environment Variables** add:
+   - `AUTH_SECRET`: a random string (`npx auth secret` or
+     `openssl rand -base64 32`);
+   - `AUTH_DEMO_LOGIN=true`: the "Try the demo" button.
+
+   Do **not** set `AUTH_DEV_LOGIN` (it lets anyone sign in as anyone).
+4. Redeploy. That's it: visitors can try the app with the demo button.
+5. Optional, Google sign-in: create an OAuth client, add
+   `https://<your-domain>/api/auth/callback/google` as a redirect URI and set
+   `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
+
+The headless-browser worker (`BROWSER_PREVIEW_ENABLED`) can't run on Vercel;
+leave it off there. The "Add to Wishly" bookmarklet covers shops that block
+servers.
 
 ## Project structure
 

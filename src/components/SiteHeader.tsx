@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { signOutAction } from "@/lib/actions/auth";
 import { getCurrentUser } from "@/lib/current-user";
+import { DEMO_TTL_HOURS, isDemoEmail } from "@/lib/demo/rules";
 import { LogoMark } from "./Logo";
 
 export function SiteHeader() {
@@ -70,6 +71,14 @@ async function UserMenu() {
         )}
         {user.name}
       </span>
+      {isDemoEmail(user.email) && (
+        <span
+          title={`Demo data is deleted after ${DEMO_TTL_HOURS} hours`}
+          className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"
+        >
+          Demo
+        </span>
+      )}
       <form action={signOutAction}>
         <button type="submit" className="hover:text-sand-900">
           Sign out

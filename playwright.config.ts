@@ -29,6 +29,7 @@ export default defineConfig({
     timeout: 240_000,
     env: {
       AUTH_DEV_LOGIN: "true",
+      AUTH_DEMO_LOGIN: "true",
       AUTH_TRUST_HOST: "true",
       APP_URL: baseURL,
     },

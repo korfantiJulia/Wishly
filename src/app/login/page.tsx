@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { isDevLoginEnabled, isGoogleEnabled } from "@/auth";
+import { DemoButton } from "@/components/DemoButton";
 import { Button, inputClass } from "@/components/ui/form";
 import { signInWithDevLogin, signInWithGoogle } from "@/lib/actions/auth";
+import { isDemoLoginEnabled } from "@/lib/demo/rules";
 import { safeCallbackUrl } from "@/lib/safe-redirect";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -32,17 +34,29 @@ async function LoginOptions({
 }) {
   const params = await searchParams;
   const callbackUrl = safeCallbackUrl(params.callbackUrl);
-  const hasError = params.error !== undefined;
+  const error = params.error;
 
   return (
     <div className="flex flex-col gap-6 rounded-[28px] border border-transparent bg-white p-6 shadow-card">
-      {hasError && (
+      {error !== undefined && (
         <p
           role="alert"
           className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
         >
-          Sign in failed. Please try again.
+          {error === "demo"
+            ? "The demo is busy right now. Please try again in a few minutes."
+            : "Sign in failed. Please try again."}
         </p>
+      )}
+
+      {isDemoLoginEnabled && (
+        <div className="flex flex-col gap-3">
+          <DemoButton />
+          <p className="text-center text-sm text-sand-600">
+            Just looking? Explore a ready-made account with sample lists and a
+            Secret Santa game. It&apos;s deleted after a day.
+          </p>
+        </div>
       )}
 
       {isGoogleEnabled ? (
@@ -52,10 +66,12 @@ async function LoginOptions({
           </Button>
         </form>
       ) : (
-        <p className="text-sm text-sand-500">
-          Google sign-in is not configured. Set <code>AUTH_GOOGLE_ID</code> and{" "}
-          <code>AUTH_GOOGLE_SECRET</code> to enable it.
-        </p>
+        !isDemoLoginEnabled && (
+          <p className="text-sm text-sand-500">
+            Google sign-in is not configured. Set <code>AUTH_GOOGLE_ID</code>{" "}
+            and <code>AUTH_GOOGLE_SECRET</code> to enable it.
+          </p>
+        )
       )}
 
       {isDevLoginEnabled && (

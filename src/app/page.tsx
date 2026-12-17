@@ -1,8 +1,10 @@
 import { EyeOff, ListPlus, Share2, Shuffle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { DemoButton } from "@/components/DemoButton";
 import { IconTile } from "@/components/ui/IconTile";
 import { linkButtonClass } from "@/components/ui/form";
+import { isDemoLoginEnabled } from "@/lib/demo/rules";
 
 const steps = [
   {
@@ -71,9 +73,13 @@ export default function HomePage() {
           <Link href="/lists/new" className={linkButtonClass.primary}>
             Create a wishlist
           </Link>
-          <Link href="/lists" className={linkButtonClass.secondary}>
-            My lists
-          </Link>
+          {isDemoLoginEnabled ? (
+            <DemoButton variant="secondary" />
+          ) : (
+            <Link href="/lists" className={linkButtonClass.secondary}>
+              My lists
+            </Link>
+          )}
         </div>
       </section>
 
